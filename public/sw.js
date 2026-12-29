@@ -1,8 +1,9 @@
 // عامل خدمة نسخة React. اسم الكاش مشتق من مسار الأساس (VITE_BASE) حتى لا
 // تتشارك نسخة المعاينة (`/mystore-react/`) والنسخة المنشورة (`/mystore/`)
 // أو عامل الخدمة القديم (`mystore-shell-*`) أي ملفات مخزّنة.
-// ارفع CACHE_VERSION يدويًا عند كل تغيير في هذا الملف.
-const CACHE_VERSION = 'v1';
+// رقم الإصدار يولّد وقت البناء ويحقن في هذا الملف من إعداد Vite، فيتغير
+// ملف عامل الخدمة مع كل نشر ويعمل التحديث التلقائي دون رفع يدوي يُنسى.
+const CACHE_VERSION = '__BUILD_VERSION__'.startsWith('__') ? 'dev' : '__BUILD_VERSION__';
 const BASE_URL = new URL('./', self.location.href);
 const BASE_PATH = BASE_URL.pathname.endsWith('/') ? BASE_URL.pathname : `${BASE_URL.pathname}/`;
 const CACHE_PREFIX = `mystore-react-${BASE_PATH.replace(/[^a-zA-Z0-9]+/g, '_')}-`;
@@ -72,13 +73,26 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .filter((key) => {
+              if (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME) return true;
+              // عند الاستلام النهائي مكان النسخة الحالية (/mystore/) نحذف
+              // كاشات عاملها القديم حتى لا تبقى ملفاتها أصلًا. في المعاينة
+              // بمسار مختلف لا نمسها لأن النسخة الحية ما زالت تعمل بها.
+              return BASE_PATH === '/mystore/' && key.startsWith('mystore-shell-');
+            })
             .map((key) => caches.delete(key)),
         ),
       )
       .then(() => self.clients.claim()),
   );
 });
+
+// القراءة مقيدة بكاش هذا العامل وحده، لا caches.match العالمية التي تبحث
+// في كل كاشات الأصل بترتيب إنشائها وقد ترجع ملفات النسخة القديمة.
+const matchOwn = async (request) => {
+  const cache = await caches.open(CACHE_NAME);
+  return cache.match(request);
+};
 
 self.addEventListener('push', (event) => {
   let payload = {};
@@ -168,7 +182,7 @@ self.addEventListener('fetch', (event) => {
   // ملفات Vite المجزّأة تحت /assets/ ثابتة المحتوى: الكاش أولاً
   if (url.pathname.startsWith(`${BASE_PATH}assets/`)) {
     event.respondWith(
-      caches.match(request).then(
+      matchOwn(request).then(
         (cached) =>
           cached ||
           fetch(request)
@@ -180,12 +194,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   // الصفحات وبقية الملفات: الشبكة أولاً (تصل التحديثات فورًا) والكاش احتياطًا دون اتصال
-  const fallback = () => caches.match(request).then((cached) => cached || caches.match(INDEX_URL));
+  const fallback = () => matchOwn(request).then((cached) => cached || matchOwn(INDEX_URL));
   event.respondWith(
     fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response.ok) return store(response);
-        return caches.match(request).then((cached) => cached || response);
+        return matchOwn(request).then((cached) => cached || response);
       })
       .catch(() =>
         fallback().then((cached) => {
