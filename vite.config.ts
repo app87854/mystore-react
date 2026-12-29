@@ -6,8 +6,10 @@ import react from '@vitejs/plugin-react';
 // الافتراضي '/' للمعاينة المحلية.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
+  const rawBase = env['VITE_BASE'] || '/';
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   return {
-    base: env['VITE_BASE'] ?? '/',
+    base,
     plugins: [react()],
   };
 });

@@ -89,6 +89,14 @@ export type Database = {
     Functions: {
       // تحويل اسم المستخدم إلى بريد الدخول، كما في js/auth.js الحالي.
       login_email: { Args: { p_username: string }; Returns: string | null };
+      // اشتراكات Web Push للمدير (الترحيل 012): الدوال وحدها متاحة للمستخدم،
+      // والجداول نفسها غير مقروءة من الواجهة.
+      has_push_subscription: { Args: { p_endpoint: string }; Returns: boolean };
+      save_push_subscription: {
+        Args: { p_endpoint: string; p_p256dh: string; p_auth: string };
+        Returns: null;
+      };
+      delete_push_subscription: { Args: { p_endpoint: string }; Returns: boolean };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

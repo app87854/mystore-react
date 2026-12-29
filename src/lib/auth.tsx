@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { sb } from './supabase';
+import { pushUnlink } from './push';
 import type { Profile } from './database.types';
 
 interface AuthState {
@@ -59,9 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? BAD_CREDENTIALS : null;
   };
 
-  // ملاحظة لقسم الإشعارات لاحقًا: التطبيق الحالي يفصل إشعارات الجهاز
-  // (pushUnlink) قبل signOut؛ يُضاف هنا عند تنفيذ ذلك القسم.
+  // مثل js/auth.js الحالي: فصل إشعارات الجهاز (pushUnlink) قبل signOut،
+  // دون أن يمنع فشله الخروج.
   const signOut = async (): Promise<void> => {
+    try {
+      await pushUnlink(profile?.role === 'admin');
+    } catch {
+      // لا نمنع الخروج
+    }
     await sb.auth.signOut();
   };
 

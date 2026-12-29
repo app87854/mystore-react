@@ -121,3 +121,69 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 .bottom-nav button.on { color: var(--main); font-weight: 700; }
+
+/* المستخدمون والإشعارات (القسم 9) */
+.card h2 { font-size: 16px; margin: 0 0 10px; }
+.btn.btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
+.success { color: var(--main); font-size: 13px; margin: 0; }
+.empty-note { color: var(--mute); padding: 18px 10px; text-align: center; font-size: 13px; margin: 0; }
+
+.role-tabs {
+  display: flex;
+  gap: 4px;
+  background: #e3efe9;
+  padding: 4px;
+  border-radius: 999px 999px 999px 4px;
+}
+.role-tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 9px 4px;
+  border-radius: 999px 999px 999px 4px;
+  color: var(--main);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.role-tabs button.on {
+  background: var(--main-2);
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(15, 92, 77, 0.25);
+}
+.role-tabs button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+
+.user-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.user-main { min-width: 0; flex: 1; }
+.user-name { font-size: 15px; font-weight: 700; word-break: break-word; }
+.user-meta { font-size: 12px; color: var(--mute); margin-top: 3px; }
+
+.push-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.push-row .hint { flex: 1; min-width: 170px; margin: 0; }
+.push-title { display: inline-flex; align-items: center; }
+.bell-ico {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 6px;
+  color: var(--main);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
