@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { STORE_NAME } from '../lib/supabase';
 import { Card } from './ui';
+import { HomePage } from '../features/home-movements/HomePage';
+import { MovementsPage } from '../features/home-movements/MovementsPage';
 
-// أقسام الهيكل المؤقتة؛ محتواها يُنفذ في محاور الخطة بعد الأساس.
+// أقسام الهيكل؛ الرئيسية والحركات من محور axis/home-movements، وبقية
+// الأقسام مؤقتة تُنفذ في محاورها. التسميتان كما في التطبيق الحالي.
 const SECTIONS = [
-  { id: 'home', label: 'الرئيسية' },
+  { id: 'home', label: 'الإحصائيات' },
   { id: 'customers', label: 'العملاء' },
-  { id: 'movements', label: 'الحركات' },
+  { id: 'movements', label: 'آخر الحركات' },
   { id: 'settings', label: 'الإعدادات' },
 ] as const;
 
@@ -28,10 +31,16 @@ export function Shell() {
         </button>
       </header>
       <main className="shell-main">
-        <Card>
-          <h2>{active?.label}</h2>
-          <p className="hint">هذا القسم لم يُنفذ بعد؛ الأساس فقط جاهز.</p>
-        </Card>
+        {section === 'home' ? (
+          <HomePage />
+        ) : section === 'movements' ? (
+          <MovementsPage />
+        ) : (
+          <Card>
+            <h2>{active?.label}</h2>
+            <p className="hint">هذا القسم لم يُنفذ بعد؛ الأساس فقط جاهز.</p>
+          </Card>
+        )}
       </main>
       <nav className="bottom-nav" aria-label="الأقسام">
         {SECTIONS.map((s) => (
