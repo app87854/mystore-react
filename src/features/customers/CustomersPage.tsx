@@ -15,6 +15,7 @@ import {
 } from './api';
 import type { CustomerBalance, WriteResult } from './api';
 import './customers.css';
+import { subscribeStoreTables } from '../../lib/realtime';
 
 const coll = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' });
 const PAGE = 10;
@@ -26,9 +27,10 @@ interface Props {
   /** بيانات وهمية للمعاينة فقط؛ الهيكل لا يمررها فلا تظهر في الإنتاج. */
   demoCustomers?: CustomerBalance[];
   demoIsAdmin?: boolean;
+  onOpenCustomer?: ((customerId: string) => void) | undefined;
 }
 
-export function CustomersPage({ demoCustomers, demoIsAdmin }: Props) {
+export function CustomersPage({ demoCustomers, demoIsAdmin, onOpenCustomer }: Props) {
   const { profile } = useAuth();
   const isAdmin = demoCustomers ? (demoIsAdmin ?? false) : profile?.role === 'admin';
 
@@ -61,7 +63,9 @@ export function CustomersPage({ demoCustomers, demoIsAdmin }: Props) {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    if (demoCustomers) return;
+    return subscribeStoreTables('customers-live', () => void load());
+  }, [load, demoCustomers]);
 
   const visible = useMemo(() => {
     const all = customers ?? [];
@@ -284,8 +288,14 @@ export function CustomersPage({ demoCustomers, demoIsAdmin }: Props) {
               </span>
             </button>
 
-            {isSelected && isAdmin && (
+            {isSelected && (
               <div className="cust-actions">
+                {onOpenCustomer && (
+                  <Button type="button" disabled={busy} onClick={() => onOpenCustomer(c.id)}>
+                    ملف العميل
+                  </Button>
+                )}
+                {isAdmin && <>
                 <Button type="button" variant="alt" disabled={busy} onClick={() => openAction('rename', c)}>
                   تعديل الاسم
                 </Button>
@@ -303,6 +313,7 @@ export function CustomersPage({ demoCustomers, demoIsAdmin }: Props) {
                 <Button type="button" variant="danger" disabled={busy} onClick={() => openAction('delete', c)}>
                   حذف العميل
                 </Button>
+                </>}
               </div>
             )}
 

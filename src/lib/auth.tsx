@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq('id', session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (!cancelled) setProfile(data);
+        if (!cancelled) setProfile(data ? { ...data, role: data.role === 'admin' ? 'admin' : 'seller' } : null);
       });
     return () => {
       cancelled = true;

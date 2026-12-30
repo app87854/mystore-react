@@ -18,6 +18,7 @@ import {
 } from './api';
 import type { Movement, WriteResult } from './api';
 import './invoices-payments.css';
+import { subscribeStoreTables } from '../../lib/realtime';
 
 type Kind = 'invoice' | 'disbursement';
 type PanelAction = 'edit' | 'void' | 'pay' | null;
@@ -67,6 +68,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
   const [actionAmount, setActionAmount] = useState('');
   const [actionNote, setActionNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmingSave, setConfirmingSave] = useState(false);
   const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -84,7 +86,9 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
 
   useEffect(() => {
     void load();
-  }, [load]);
+    if (isDemo) return;
+    return subscribeStoreTables('invoices-payments-live', () => void load());
+  }, [load, isDemo]);
 
   const customer = (customers ?? []).find((c) => c.id === customerId) ?? null;
   const options = useMemo(() => {
@@ -92,7 +96,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
     const matching = debouncedSearch
       ? all.filter((c) => customerMatchesSearch(c, debouncedSearch))
       : all;
-    return matching.slice(0, 8);
+    return matching;
   }, [customers, debouncedSearch]);
 
   const selected =
@@ -121,6 +125,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
     setCustomerId(c.id);
     setSearch(c.name);
     setPickerOpen(false);
+    setConfirmingSave(false);
     setNotice(null);
   }
 
@@ -142,6 +147,13 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
     return true;
   }
 
+  function requestSave() {
+    if (!customerId) { setNotice({ text: 'اختر العميل', ok: false }); return; }
+    if (parseAmount(amount) === null) { setNotice({ text: 'أدخل قيمة صحيحة', ok: false }); return; }
+    setNotice(null);
+    setConfirmingSave(true);
+  }
+
   async function onSave() {
     if (!customerId) {
       setNotice({ text: 'اختر العميل', ok: false });
@@ -156,6 +168,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
       createInvoice(kind, customerId, value, note),
       kind === 'disbursement' ? 'تم حفظ التسديد رقم ' : 'تم حفظ فاتورة الدين رقم ',
     );
+    setConfirmingSave(false);
     if (ok) {
       setAmount('');
       setNote('');
@@ -164,11 +177,12 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
 
   function openAction(next: PanelAction, m: Movement) {
     setAction(next);
+    const owner = (customers ?? []).find((c) => c.id === m.customerId) ?? null;
     setActionAmount(
       next === 'edit'
         ? String(m.amount)
-        : next === 'pay' && customer
-          ? String(Math.round(Number(customer.debt) * 100) / 100)
+        : next === 'pay' && owner
+          ? String(Math.max(0, Math.round(Number(owner.debt) * 100) / 100))
           : '',
     );
     setActionNote(next === 'edit' ? (m.note ?? '') : '');
@@ -229,7 +243,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
               role="tab"
               aria-selected={kind === 'invoice'}
               className={kind === 'invoice' ? 'on' : ''}
-              onClick={() => setKind('invoice')}
+              onClick={() => { setKind('invoice'); setConfirmingSave(false); }}
             >
               فاتورة دين
             </button>
@@ -238,7 +252,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
               role="tab"
               aria-selected={kind === 'disbursement'}
               className={kind === 'disbursement' ? 'on' : ''}
-              onClick={() => setKind('disbursement')}
+              onClick={() => { setKind('disbursement'); setConfirmingSave(false); }}
             >
               فاتورة سداد
             </button>
@@ -281,7 +295,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
           <TextField
             label="القيمة"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={(e) => { setAmount(e.target.value); setConfirmingSave(false); }}
             inputMode="decimal"
             dir="ltr"
             placeholder="0.00"
@@ -310,12 +324,30 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
               className="inv-note"
               placeholder="مثال: 2 كيس سكر، 1 زيت"
               value={note}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={(e) => { setNote(e.target.value); setConfirmingSave(false); }}
             />
           </label>
-          <Button type="button" disabled={busy} onClick={() => void onSave()}>
-            حفظ الفاتورة
-          </Button>
+          {confirmingSave && customer ? (
+            <>
+              <p className="hint">
+                تأكيد حفظ {kind === 'disbursement' ? 'فاتورة سداد' : 'فاتورة دين'} بمبلغ{' '}
+                {fmt(parseAmount(amount) ?? 0)} لحساب {customer.name}
+                {note.trim() ? ` · البيان: ${note.trim()}` : ''}؟
+              </p>
+              <div className="inv-panel-btns">
+                <Button type="button" disabled={busy} onClick={() => void onSave()}>
+                  تأكيد الحفظ
+                </Button>
+                <Button type="button" variant="alt" disabled={busy} onClick={() => setConfirmingSave(false)}>
+                  تراجع
+                </Button>
+              </div>
+            </>
+          ) : (
+            <Button type="button" disabled={busy} onClick={requestSave}>
+              حفظ الفاتورة
+            </Button>
+          )}
         </div>
       </Card>
 
@@ -361,7 +393,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
                       {m.voidedAt && ' · ملغاة'}
                       {m.editedAt && ' · معدلة'}
                     </span>
-                    <span className="hint">{dt(m.createdAt)}</span>
+                    <span className="hint">{dt(m.createdAt)} · البائع: {m.sellerName}</span>
                   </span>
                   <b className={isDebt ? 'inv-debt' : 'inv-credit'}>{fmt(m.amount)}</b>
                 </button>
@@ -369,7 +401,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
                 {isSelected && (
                   <div className="inv-panel stack">
                     <p className="hint">
-                      العميل: {m.customerName} · الحالة:{' '}
+                      العميل: {m.customerName} · البائع: {m.sellerName} · الحالة:{' '}
                       {m.voidedAt ? 'ملغاة' : 'نشطة'}
                       {m.note && ` · الملاحظة: ${m.note}`}
                       {m.voidedAt && m.voidReason && ` · سبب الإلغاء: ${m.voidReason}`}

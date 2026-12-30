@@ -13,17 +13,17 @@ export const demoMovements: Movement[] = [
   {
     source: 'invoices', id: 9001, kind: 'invoice', customerId: 'demo-1',
     customerName: 'عميل وهمي أول', amount: 250.5, note: 'بيان وهمي للمعاينة',
-    createdAt: '2026-12-29T10:00:00+02:00', voidedAt: null, voidReason: null, editedAt: null,
+    createdAt: '2026-12-29T10:00:00+02:00', voidedAt: null, voidReason: null, editedAt: null, sellerName: 'بائع وهمي',
   },
   {
     source: 'payments', id: 9002, kind: 'payment', customerId: 'demo-5',
     customerName: 'عميلة وهمية خامسة', amount: 100, note: 'تسديد وهمي',
-    createdAt: '2026-12-29T09:00:00+02:00', voidedAt: null, voidReason: null, editedAt: null,
+    createdAt: '2026-12-29T09:00:00+02:00', voidedAt: null, voidReason: null, editedAt: null, sellerName: 'بائع وهمي',
   },
   {
     source: 'invoices', id: 9003, kind: 'invoice', customerId: 'demo-3',
     customerName: 'عميل وهمي موقوف', amount: 75, note: null,
     createdAt: '2026-12-28T12:00:00+02:00',
-    voidedAt: '2026-12-28T13:00:00+02:00', voidReason: 'سبب وهمي', editedAt: null,
+    voidedAt: '2026-12-28T13:00:00+02:00', voidReason: 'سبب وهمي', editedAt: null, sellerName: 'بائع وهمي',
   },
 ];

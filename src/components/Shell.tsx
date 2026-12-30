@@ -21,6 +21,9 @@ const InvoicesPaymentsPage = lazy(() =>
   })),
 );
 const Statement = lazy(() => import('./Statement').then((m) => ({ default: m.Statement })));
+const CustomerProfile = lazy(() =>
+  import('./CustomerProfile').then((m) => ({ default: m.CustomerProfile })),
+);
 const Users = lazy(() => import('../pages/Users').then((m) => ({ default: m.Users })));
 const Settings = lazy(() => import('../pages/Settings').then((m) => ({ default: m.Settings })));
 
@@ -98,6 +101,7 @@ export function Shell() {
   const isAdmin = profile?.role === 'admin';
   const [section, setSection] = useState<SectionId>('home');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileCustomerId, setProfileCustomerId] = useState<string | null>(null);
 
   const bottomSections = BOTTOM_SECTIONS.filter(
     (s) => !('adminOnly' in s && s.adminOnly) || isAdmin,
@@ -113,15 +117,21 @@ export function Shell() {
 
   const go = (id: SectionId) => {
     setSection(id);
+    setProfileCustomerId(null);
+    setMenuOpen(false);
+  };
+  const openCustomer = (customerId: string) => {
+    setProfileCustomerId(customerId);
     setMenuOpen(false);
   };
 
   let page: ReactNode;
-  if (activeId === 'home') page = <HomePage />;
-  else if (activeId === 'customers') page = <CustomersPage />;
+  if (profileCustomerId) page = <CustomerProfile customerId={profileCustomerId} onBack={() => setProfileCustomerId(null)} />;
+  else if (activeId === 'home') page = <HomePage onOpenCustomer={openCustomer} />;
+  else if (activeId === 'customers') page = <CustomersPage onOpenCustomer={openCustomer} />;
   else if (activeId === 'invoice') page = <InvoicesPaymentsPage />;
   else if (activeId === 'statement') page = <Statement />;
-  else if (activeId === 'movements') page = <MovementsPage />;
+  else if (activeId === 'movements') page = <MovementsPage onOpenMovement={(m) => { if (m.cid) openCustomer(m.cid); }} />;
   else if (activeId === 'users' && isAdmin) page = <Users />;
   else if (activeId === 'settings') page = <Settings />;
   else
@@ -169,7 +179,7 @@ export function Shell() {
         </button>
       </header>
       <main className="shell-main">
-        <Suspense fallback={<SkeletonRows />}><div className="page-enter" key={activeId}>{page}</div></Suspense>
+        <Suspense fallback={<SkeletonRows />}><div className="page-enter" key={profileCustomerId ?? activeId}>{page}</div></Suspense>
       </main>
       <nav className="bottom-nav" aria-label="الأقسام">
         {bottomSections.map((s) => (

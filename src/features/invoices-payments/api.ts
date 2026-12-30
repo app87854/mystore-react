@@ -17,6 +17,7 @@ export type Movement = {
   voidedAt: string | null;
   voidReason: string | null;
   editedAt: string | null;
+  sellerName: string;
 };
 
 type InvoiceRow = {
@@ -29,7 +30,9 @@ type InvoiceRow = {
   voided_at: string | null;
   void_reason: string | null;
   edited_at: string | null;
+  created_by: string | null;
   customers: { name: string } | null;
+  profiles: { name: string } | null;
 };
 
 type PaymentRow = {
@@ -41,13 +44,21 @@ type PaymentRow = {
   voided_at: string | null;
   void_reason: string | null;
   edited_at: string | null;
+  created_by: string | null;
   customers: { name: string } | null;
+  profiles: { name: string } | null;
 };
 
 type InvoicesDatabase = {
   __InternalSupabase: { PostgrestVersion: '12' };
   public: {
     Tables: {
+      profiles: {
+        Row: { id: string; name: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       customers: {
         Row: { id: string; name: string };
         Insert: never;
@@ -66,6 +77,13 @@ type InvoicesDatabase = {
             referencedRelation: 'customers';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'invoices_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
         ];
       };
       payments: {
@@ -78,6 +96,13 @@ type InvoicesDatabase = {
             columns: ['customer_id'];
             isOneToOne: false;
             referencedRelation: 'customers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'payments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
@@ -199,7 +224,7 @@ export async function fetchMovements(limit = 50): Promise<Movement[]> {
     db
       .from('invoices')
       .select(
-        'id,customer_id,total,note,kind,created_at,voided_at,void_reason,edited_at,customers(name)',
+        'id,customer_id,total,note,kind,created_at,voided_at,void_reason,edited_at,customers(name),profiles!invoices_created_by_fkey(name)',
       )
       .order('created_at', { ascending: false })
       .limit(limit)
@@ -207,7 +232,7 @@ export async function fetchMovements(limit = 50): Promise<Movement[]> {
     db
       .from('payments')
       .select(
-        'id,customer_id,amount,note,created_at,voided_at,void_reason,edited_at,customers(name)',
+        'id,customer_id,amount,note,created_at,voided_at,void_reason,edited_at,customers(name),profiles!payments_created_by_fkey(name)',
       )
       .order('created_at', { ascending: false })
       .limit(limit)
@@ -229,6 +254,7 @@ export async function fetchMovements(limit = 50): Promise<Movement[]> {
         voidedAt: r.voided_at,
         voidReason: r.void_reason,
         editedAt: r.edited_at,
+        sellerName: r.profiles?.name ?? '—',
       }),
     ),
     ...(pay.data ?? []).map(
@@ -244,6 +270,7 @@ export async function fetchMovements(limit = 50): Promise<Movement[]> {
         voidedAt: r.voided_at,
         voidReason: r.void_reason,
         editedAt: r.edited_at,
+        sellerName: r.profiles?.name ?? '—',
       }),
     ),
   ];

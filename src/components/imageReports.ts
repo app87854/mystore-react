@@ -141,7 +141,7 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
     if (index % 2) { x.fillStyle = '#eef4f1'; x.fillRect(24, y, IMG_W - 48, height); }
     const color = row.voided ? '#6b7280' : '#111';
     lines.forEach((line, lineIndex) => text(x, line, IMG_W - 32, y + 18 + lineIndex * 20, { size: 14, color }));
-    const incoming = row.src === 'payment';
+    const incoming = row.kind === 'payment' || row.kind === 'settlement';
     const value = row.voided || row.id < 0 ? '—' : incoming ? `− ${fmt(row.credit)}` : `+ ${fmt(row.debit)}`;
     let cx = IMG_W - 24 - cols[0];
     [[value, row.voided || row.id < 0 ? color : incoming ? palette.ok : palette.bad, 800], [tripoliDate(row.date, true), color, 400], [row.seller || '—', color, 400], [fmt(row.balance), color, 400]].forEach(([valueText, valueColor, weight], columnIndex) => { text(x, String(valueText), cx - cols[columnIndex + 1]! / 2, y + height / 2, { size: 14, color: String(valueColor), weight: Number(weight), align: 'center' }); cx -= cols[columnIndex + 1]!; });
@@ -158,8 +158,8 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
 }
 
 export function renderReceiptImage(customer: Customer, row: StatementRow, stamp: HTMLImageElement | null = null): HTMLCanvasElement {
-  const incoming = row.src === 'payment';
-  const title = incoming ? 'إيصال قبض' : 'فاتورة دين';
+  const incoming = row.kind === 'payment' || row.kind === 'settlement';
+  const title = row.kind === 'payment' ? 'إيصال قبض' : row.kind === 'settlement' ? 'فاتورة سداد' : 'فاتورة دين';
   const lines = [`الرقم: ${row.id}`, `التاريخ: ${tripoliDate(row.date)}`, `العميل: ${customer.name}`, `البائع: ${row.seller || '—'}`, `الرصيد بعد الحركة: ${fmt(row.balance)}`];
   const note = row.note ? wrap(newCanvas(10).x, `البيان: ${row.note}`, IMG_W - 88, 17) : [];
   const page = newCanvas(500 + (lines.length + note.length) * 36); const x = page.x; let y = drawHead(x, title) + 20;
@@ -173,7 +173,7 @@ export function renderReceiptImage(customer: Customer, row: StatementRow, stamp:
 const toBlob = (c: HTMLCanvasElement) => new Promise<Blob>((resolve, reject) => c.toBlob((b) => b ? resolve(b) : reject(new Error('تعذّر ترميز الصورة')), 'image/png'));
 
 const WA_COUNTRY = '218'; // رمز ليبيا للأرقام المحلية؛ الأرقام الدولية تُحفظ كما هي (كما الحي).
-function waNumber(phone: string | null | undefined): string {
+export function waNumber(phone: string | null | undefined): string {
   const raw = String(phone || '').trim();
   let d = raw.replace(/[٠-٩]/g, (n) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(n)))
     .replace(/[۰-۹]/g, (n) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(n))).replace(/\D/g, '');
@@ -231,8 +231,8 @@ export async function shareStatementImage(customer: Customer, rows: StatementRow
 
 export async function shareReceiptImage(customer: Customer, row: StatementRow): Promise<string> {
   const stamp = await loadStamp();
-  const incoming = row.src === 'payment';
-  const title = incoming ? 'إيصال قبض' : 'فاتورة دين';
+  const incoming = row.kind === 'payment' || row.kind === 'settlement';
+  const title = row.kind === 'payment' ? 'إيصال قبض' : row.kind === 'settlement' ? 'فاتورة سداد' : 'فاتورة دين';
   return shareImages([renderReceiptImage(customer, row, stamp)], `${customer.name} - ${title} ${row.id}`, customer.phone,
     `سجل الديون — ${title} رقم ${row.id} بمبلغ ${fmt(incoming ? row.credit : row.debit, true)}`);
 }
