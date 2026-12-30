@@ -46,5 +46,20 @@ export default defineConfig(({ mode }) => {
   return {
     base,
     plugins: [react(), swBuildVersion()],
+    build: {
+      rollupOptions: {
+        output: {
+          // فصل مكتبات الطرف الثالث في قطع مستقلة تُخزّن في ذاكرة
+          // المتصفح ولا تُعاد مع كل تحديث لكود التطبيق.
+          manualChunks(id) {
+            if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+              return 'react';
+            }
+            if (id.includes('node_modules/@supabase')) return 'supabase';
+            return undefined;
+          },
+        },
+      },
+    },
   };
 });

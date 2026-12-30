@@ -1,14 +1,27 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { STORE_NAME } from '../lib/supabase';
 import { Card } from './ui';
-import { HomePage } from '../features/home-movements/HomePage';
-import { MovementsPage } from '../features/home-movements/MovementsPage';
-import { CustomersPage } from '../features/customers/CustomersPage';
-import { InvoicesPaymentsPage } from '../features/invoices-payments/InvoicesPaymentsPage';
-import { Statement } from './Statement';
-import { Users } from '../pages/Users';
-import { Settings } from '../pages/Settings';
+
+// تحميل كسول لكل قسم: الهاتف يحمّل عند الفتح الهيكل وقسمه الأول فقط،
+// وبقية الأقسام (ومنها مولّد صور الكشف الثقيل) تأتي عند فتحها.
+const HomePage = lazy(() =>
+  import('../features/home-movements/HomePage').then((m) => ({ default: m.HomePage })),
+);
+const MovementsPage = lazy(() =>
+  import('../features/home-movements/MovementsPage').then((m) => ({ default: m.MovementsPage })),
+);
+const CustomersPage = lazy(() =>
+  import('../features/customers/CustomersPage').then((m) => ({ default: m.CustomersPage })),
+);
+const InvoicesPaymentsPage = lazy(() =>
+  import('../features/invoices-payments/InvoicesPaymentsPage').then((m) => ({
+    default: m.InvoicesPaymentsPage,
+  })),
+);
+const Statement = lazy(() => import('./Statement').then((m) => ({ default: m.Statement })));
+const Users = lazy(() => import('../pages/Users').then((m) => ({ default: m.Users })));
+const Settings = lazy(() => import('../pages/Settings').then((m) => ({ default: m.Settings })));
 
 // أقسام الهيكل من محاور الخطة؛ التسميات كما في التطبيق الحالي.
 const SECTIONS = [
@@ -42,6 +55,7 @@ export function Shell() {
         </button>
       </header>
       <main className="shell-main">
+        <Suspense fallback={<p className="hint">جارٍ التحميل…</p>}>
         {activeId === 'home' ? (
           <HomePage />
         ) : activeId === 'customers' ? (
@@ -62,6 +76,7 @@ export function Shell() {
             <p className="hint">هذا القسم لم يُنفذ بعد؛ الأساس فقط جاهز.</p>
           </Card>
         )}
+        </Suspense>
       </main>
       <nav className="bottom-nav" aria-label="الأقسام">
         {sections.map((s) => (
