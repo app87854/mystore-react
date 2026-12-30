@@ -68,12 +68,12 @@ export function buildStatementRows(
         voided,
       };
     }),
-  ].sort(
-    (a, b) =>
-      new Date(a.date).getTime() - new Date(b.date).getTime() ||
-      (a.src === 'invoice' ? -1 : 1) ||
-      a.id - b.id,
-  );
+  ].sort((a, b) => {
+    const dateDiff = new Date(a.date).getTime() - new Date(b.date).getTime();
+    if (dateDiff) return dateDiff;
+    if (a.src !== b.src) return a.src === 'invoice' ? -1 : 1;
+    return a.id - b.id;
+  });
   let balance = 0;
   return rows.map((r) => {
     balance = round2(balance + r.debit - r.credit);

@@ -45,6 +45,20 @@ const noPayment = shortStatementRows(buildStatementRows([inv(1, 'invoice', 5, '2
 assert.equal(noPayment.length, 1);
 assert.equal(noPayment[0].balance, 5);
 
+const sameTimestamp = buildStatementRows(
+  [
+    inv(12, 'invoice', 30, '2026-01-06T10:00:00.000Z'),
+    inv(11, 'invoice', 10, '2026-01-06T10:00:00.000Z'),
+  ],
+  [pay(1, 5, '2026-01-06T10:00:00.000Z')],
+);
+assert.deepEqual(sameTimestamp.map((r) => [r.src, r.id]), [
+  ['invoice', 11],
+  ['invoice', 12],
+  ['payment', 1],
+]);
+assert.deepEqual(sameTimestamp.map((r) => r.balance), [10, 40, 35]);
+
 assert.equal(availableCredit(900, 1000), 100);
 assert.equal(availableCredit(900, 0), null);
 assert.equal(canAddDebt(900, 1000, 100), true);

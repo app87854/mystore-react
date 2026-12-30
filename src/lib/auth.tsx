@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { sb } from './supabase';
@@ -22,12 +22,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const sessionUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     const { data } = sb.auth.onAuthStateChange((_event, next) => {
+      const nextUserId = next?.user.id ?? null;
+      if (nextUserId !== sessionUserIdRef.current) setProfile(null);
+      sessionUserIdRef.current = nextUserId;
       setSession(next);
       setReady(true);
-      if (!next) setProfile(null);
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -62,9 +65,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // مثل js/auth.js الحالي: فصل إشعارات الجهاز (pushUnlink) قبل signOut،
   // دون أن يمنع فشله الخروج.
+  const currentProfile = session && profile?.id === session.user.id ? profile : null;
+
   const signOut = async (): Promise<void> => {
     try {
-      await pushUnlink(profile?.role === 'admin');
+      await pushUnlink(currentProfile?.role === 'admin');
     } catch {
       // لا نمنع الخروج
     }
@@ -72,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ready, session, profile, signIn, signOut }}>
+    <AuthContext.Provider value={{ ready, session, profile: currentProfile, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

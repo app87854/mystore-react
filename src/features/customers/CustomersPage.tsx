@@ -123,7 +123,15 @@ export function CustomersPage({ demoCustomers, demoIsAdmin, onOpenCustomer }: Pr
       setNotice({ text: 'أدخل اسم العميل', ok: false });
       return;
     }
-    const creditLimit = parseNum(newLimit) || 0;
+    if (!newLimit.trim()) {
+      setNotice({ text: 'أدخل حد الائتمان، أو اكتب 0 إن كان بلا حد', ok: false });
+      return;
+    }
+    const creditLimit = parseNum(newLimit);
+    if (!(creditLimit >= 0 && creditLimit < 10000000)) {
+      setNotice({ text: 'قيمة حد الائتمان غير صحيحة', ok: false });
+      return;
+    }
     if (await run(addCustomer(name, creditLimit), 'تمت إضافة العميل')) {
       setNewName('');
       setNewLimit('0');
@@ -140,9 +148,13 @@ export function CustomersPage({ demoCustomers, demoIsAdmin, onOpenCustomer }: Pr
       }
       await run(renameCustomer(selected.id, name), 'تم تعديل الاسم');
     } else if (action === 'limit') {
+      if (!actionValue.trim()) {
+        setNotice({ text: 'أدخل حد الائتمان، أو اكتب 0 إن كان بلا حد', ok: false });
+        return;
+      }
       const limit = parseNum(actionValue);
       if (!(limit >= 0 && limit < 10000000)) {
-        setNotice({ text: 'قيمة غير صحيحة', ok: false });
+        setNotice({ text: 'قيمة حد الائتمان غير صحيحة', ok: false });
         return;
       }
       await run(setCreditLimit(selected.id, limit), 'تم تعديل الحد');
