@@ -70,19 +70,20 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
   const [busy, setBusy] = useState(false);
   const [confirmingSave, setConfirmingSave] = useState(false);
   const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
+  const [movementLimit, setMovementLimit] = useState(50);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
     if (isDemo) return;
     setLoadError(null);
     try {
-      const [cs, ms] = await Promise.all([fetchCustomers(), fetchMovements()]);
+      const [cs, ms] = await Promise.all([fetchCustomers(), fetchMovements(movementLimit)]);
       setCustomers(cs);
       setMovements(ms);
     } catch (e) {
       setLoadError(e instanceof Error ? e.message : String(e));
     }
-  }, [isDemo]);
+  }, [isDemo, movementLimit]);
 
   useEffect(() => {
     void load();
@@ -505,6 +506,11 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
               </div>
             );
           })}
+          {movements !== null && movements.length >= movementLimit && (
+            <Button type="button" variant="alt" disabled={busy} onClick={() => setMovementLimit((n) => n + 50)}>
+              عرض المزيد من الحركات الأقدم
+            </Button>
+          )}
         </div>
       </Card>
     </div>

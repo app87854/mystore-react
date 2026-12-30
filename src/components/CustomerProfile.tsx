@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Card, SkeletonRows, TextField } from './ui';
 import { Statement } from './Statement';
 import { fetchCustomers, fmt } from '../features/customers/api';
@@ -21,6 +21,7 @@ export function CustomerProfile({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const amountDirty = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -30,7 +31,7 @@ export function CustomerProfile({
       if (!found) setError('لم يُعثر على العميل');
       else {
         setError('');
-        setAmount((prev) => prev || String(Math.max(0, Math.round(Number(found.debt) * 100) / 100)));
+        if (!amountDirty.current) setAmount(String(Math.max(0, Math.round(Number(found.debt) * 100) / 100)));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -57,6 +58,7 @@ export function CustomerProfile({
       return;
     }
     setNotice({ text: 'تم تسجيل التسديد', ok: true });
+    amountDirty.current = false;
     setAmount('');
     setNote('');
     await load();
@@ -97,7 +99,7 @@ export function CustomerProfile({
           <TextField
             label="المبلغ المستلَم"
             value={amount}
-            onChange={(e) => { setAmount(e.target.value); setConfirming(false); }}
+            onChange={(e) => { amountDirty.current = true; setAmount(e.target.value); setConfirming(false); }}
             inputMode="decimal"
             dir="ltr"
             placeholder="0.00"

@@ -6,6 +6,8 @@ import { subscribeStoreTables } from '../lib/realtime';
 import { buildStatementRows, shortStatementRows } from '../lib/statementLogic';
 import type { StatementRow } from '../lib/statementLogic';
 import { SkeletonRows } from './ui';
+import { parseAmount, updateMovement, voidMovement } from '../features/invoices-payments/api';
+import type { Movement } from '../features/invoices-payments/api';
 import {
   saveReceiptImage,
   saveStatementImage,
@@ -86,6 +88,13 @@ export function Statement({
   const customerIdRef = useRef(customerId);
   customerIdRef.current = customerId;
   const requestSeq = useRef(0);
+  const prevCustomerRef = useRef<string | null>(null);
+  const loadedRef = useRef('');
+  const [rowAction, setRowAction] = useState<{ key: string; type: 'edit' | 'void' } | null>(null);
+  const [rowAmount, setRowAmount] = useState('');
+  const [rowNote, setRowNote] = useState('');
+  const [rowBusy, setRowBusy] = useState(false);
+  const [rowNotice, setRowNotice] = useState('');
 
   useEffect(() => {
     if (initialCustomerId) setCustomerId(initialCustomerId);
@@ -111,23 +120,31 @@ export function Statement({
   );
 
   const customer = customers.find((x) => String(x.id) === customerId) || null;
-  const rowsReady = Boolean(customerId) && loadedCustomerId === customerId && !loading && !error;
+  const rowsReady = Boolean(customerId) && loadedCustomerId === customerId && !loading;
 
   useEffect(() => {
     const seq = ++requestSeq.current;
-    setRows([]);
-    setLoadedCustomerId('');
-    setLink('');
-    setLinkCustomerId('');
-    setLinkState('');
-    setShareHint('');
+    // التحديث اللحظي يعيد الجلب دون مسح الرابط المعروض مرة واحدة أو الصفوف؛
+    // المسح عند تبديل العميل فقط، كما يحتفظ الأصل بالرابط.
+    const customerChanged = prevCustomerRef.current !== customerId;
+    prevCustomerRef.current = customerId;
+    if (customerChanged) {
+      setRows([]);
+      setLoadedCustomerId('');
+      loadedRef.current = '';
+      setLink('');
+      setLinkCustomerId('');
+      setLinkState('');
+      setShareHint('');
+      setRowAction(null);
+      setRowNotice('');
+    }
     if (!customerId) {
       setLoading(false);
       setError('');
       return;
     }
-    setLoading(true);
-    setError('');
+    if (loadedRef.current !== customerId) setLoading(true);
     void Promise.all([
       fetchAll<WithSeller<Invoice>>('invoices', customerId),
       fetchAll<WithSeller<Payment>>('payments', customerId),
@@ -136,11 +153,15 @@ export function Statement({
         if (requestSeq.current !== seq || customerIdRef.current !== customerId) return;
         setRows(buildStatementRows(invoices, payments));
         setLoadedCustomerId(customerId);
+        loadedRef.current = customerId;
+        setError('');
       })
       .catch((e: unknown) => {
         if (requestSeq.current !== seq || customerIdRef.current !== customerId) return;
-        setRows([]);
-        setLoadedCustomerId('');
+        if (loadedRef.current !== customerId) {
+          setRows([]);
+          setLoadedCustomerId('');
+        }
         setError(e instanceof Error ? e.message : 'تعذّر تحميل الكشف');
       })
       .finally(() => {
@@ -233,6 +254,46 @@ export function Statement({
     }
   };
 
+  const runRowAction = async (r: StatementRow) => {
+    if (!rowAction || rowBusy) return;
+    const movement: Movement = {
+      source: r.src === 'invoice' ? 'invoices' : 'payments',
+      id: r.id,
+      kind: r.kind === 'settlement' ? 'disbursement' : r.kind === 'payment' ? 'payment' : 'invoice',
+      customerId,
+      customerName: customer?.name ?? '',
+      amount: r.amount,
+      note: r.note,
+      createdAt: r.date,
+      voidedAt: null,
+      voidReason: null,
+      editedAt: null,
+      sellerName: r.seller,
+    };
+    setRowBusy(true);
+    setRowNotice('');
+    let result;
+    if (rowAction.type === 'void') {
+      result = await voidMovement(movement, rowNote);
+    } else {
+      const value = parseAmount(rowAmount);
+      if (value === null) {
+        setRowBusy(false);
+        setRowNotice('القيمة غير صحيحة');
+        return;
+      }
+      result = await updateMovement(movement, value, rowNote);
+    }
+    setRowBusy(false);
+    if (!result.ok) {
+      setRowNotice(result.message);
+      return;
+    }
+    setRowAction(null);
+    setRowNotice(rowAction.type === 'void' ? 'تم الإلغاء' : 'تم حفظ التعديل');
+    setReloadNonce((n) => n + 1);
+  };
+
   const visibleLink = link && linkCustomerId === customerId ? link : '';
   const wa = customer && visibleLink
     ? (() => {
@@ -263,6 +324,7 @@ export function Statement({
         </div>
       )}
       {error && <p className="error">{error}</p>}
+      {rowNotice && <p className="hint">{rowNotice}</p>}
       {shareHint && <p className="hint">{shareHint}</p>}
       {customer && (
         <>
@@ -308,7 +370,7 @@ export function Statement({
           <div className="stack">
             {loading ? (
               <SkeletonRows />
-            ) : error ? (
+            ) : error && !rowsReady ? (
               <div className="card hint">تعذّر تحميل كشف هذا العميل.</div>
             ) : rowsReady && visibleRows.length ? (
               [...visibleRows].reverse().map((r) => (
@@ -340,6 +402,61 @@ export function Statement({
                       >
                         مشاركة واتساب
                       </button>
+                      {profile?.role === 'admin' && (
+                        <button
+                          className="btn alt"
+                          disabled={rowBusy}
+                          onClick={() => {
+                            setRowAction({ key: `${r.src}-${r.id}`, type: 'edit' });
+                            setRowAmount(String(r.amount));
+                            setRowNote(r.note ?? '');
+                            setRowNotice('');
+                          }}
+                        >
+                          تعديل
+                        </button>
+                      )}
+                      <button
+                        className="btn del"
+                        disabled={rowBusy}
+                        onClick={() => {
+                          setRowAction({ key: `${r.src}-${r.id}`, type: 'void' });
+                          setRowNote('');
+                          setRowNotice('');
+                        }}
+                      >
+                        {r.src === 'invoice' ? 'إلغاء الفاتورة' : 'إلغاء التسديد'}
+                      </button>
+                      {rowAction?.key === `${r.src}-${r.id}` && (
+                        <div className="stack">
+                          <p className="hint">
+                            {rowAction.type === 'edit'
+                              ? `تأكيد حفظ تعديل ${r.title}؟`
+                              : `إلغاء ${r.title}؟ سيعاد حساب رصيد العميل بناءً على هذا الإلغاء.`}
+                          </p>
+                          {rowAction.type === 'edit' && (
+                            <label className="field">
+                              القيمة
+                              <input
+                                value={rowAmount}
+                                onChange={(e) => setRowAmount(e.target.value)}
+                                inputMode="decimal"
+                                dir="ltr"
+                              />
+                            </label>
+                          )}
+                          <label className="field">
+                            {rowAction.type === 'edit' ? 'الملاحظة' : 'سبب الإلغاء (اختياري)'}
+                            <input value={rowNote} onChange={(e) => setRowNote(e.target.value)} />
+                          </label>
+                          <button className="btn" disabled={rowBusy} onClick={() => void runRowAction(r)}>
+                            {rowAction.type === 'edit' ? 'حفظ التعديل' : 'تأكيد الإلغاء'}
+                          </button>
+                          <button className="btn alt" disabled={rowBusy} onClick={() => setRowAction(null)}>
+                            تراجع
+                          </button>
+                        </div>
+                      )}
                     </>
                   )}
                 </article>

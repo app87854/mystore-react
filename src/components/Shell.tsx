@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useAuth } from '../lib/auth';
 import { STORE_NAME } from '../lib/supabase';
@@ -115,18 +115,49 @@ export function Shell() {
     section === 'users' && !isAdmin ? 'home' : (active?.id ?? 'home');
   const menuActive = MENU_SECTIONS.some((s) => s.id === activeId);
 
+  const profileRef = useRef<string | null>(null);
+  profileRef.current = profileCustomerId;
+  const ignorePop = useRef(false);
+
+  // زر رجوع الهاتف كما الأصل: فتح ملف العميل يضيف مدخل سجل، والرجوع يغلقه.
+  useEffect(() => {
+    const onPop = () => {
+      if (ignorePop.current) {
+        ignorePop.current = false;
+        return;
+      }
+      if (profileRef.current) setProfileCustomerId(null);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const consumeProfileHistory = () => {
+    const state = history.state as { screen?: string } | null;
+    if (state?.screen === 'customer') {
+      ignorePop.current = true;
+      history.back();
+    }
+  };
   const go = (id: SectionId) => {
+    if (profileRef.current) consumeProfileHistory();
     setSection(id);
     setProfileCustomerId(null);
     setMenuOpen(false);
   };
   const openCustomer = (customerId: string) => {
+    if (profileRef.current) history.replaceState({ screen: 'customer', customerId }, '');
+    else history.pushState({ screen: 'customer', customerId }, '');
     setProfileCustomerId(customerId);
     setMenuOpen(false);
   };
+  const leaveCustomer = () => {
+    if ((history.state as { screen?: string } | null)?.screen === 'customer') history.back();
+    else setProfileCustomerId(null);
+  };
 
   let page: ReactNode;
-  if (profileCustomerId) page = <CustomerProfile customerId={profileCustomerId} onBack={() => setProfileCustomerId(null)} />;
+  if (profileCustomerId) page = <CustomerProfile customerId={profileCustomerId} onBack={leaveCustomer} />;
   else if (activeId === 'home') page = <HomePage onOpenCustomer={openCustomer} />;
   else if (activeId === 'customers') page = <CustomersPage onOpenCustomer={openCustomer} />;
   else if (activeId === 'invoice') page = <InvoicesPaymentsPage />;
