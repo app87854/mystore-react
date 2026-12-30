@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { STORE_NAME } from '../lib/supabase';
 import { Card } from './ui';
+import { Statement } from './Statement';
 
 // أقسام الهيكل المؤقتة؛ محتواها يُنفذ في محاور الخطة بعد الأساس.
 const SECTIONS = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'customers', label: 'العملاء' },
+  { id: 'statement', label: 'كشف الحساب' },
   { id: 'movements', label: 'الحركات' },
   { id: 'settings', label: 'الإعدادات' },
 ] as const;
@@ -28,10 +30,10 @@ export function Shell() {
         </button>
       </header>
       <main className="shell-main">
-        <Card>
-          <h2>{active?.label}</h2>
-          <p className="hint">هذا القسم لم يُنفذ بعد؛ الأساس فقط جاهز.</p>
-        </Card>
+        {section === 'statement' ? <Statement /> : <Card>
+            <h2>{active?.label}</h2>
+            <p className="hint">هذا القسم لم يُنفذ بعد؛ الأساس فقط جاهز.</p>
+          </Card>}
       </main>
       <nav className="bottom-nav" aria-label="الأقسام">
         {SECTIONS.map((s) => (

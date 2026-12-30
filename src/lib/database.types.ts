@@ -89,6 +89,8 @@ export type Database = {
     Functions: {
       // تحويل اسم المستخدم إلى بريد الدخول، كما في js/auth.js الحالي.
       login_email: { Args: { p_username: string }; Returns: string | null };
+      create_customer_token: { Args: { p_customer_id: string }; Returns: string };
+      revoke_customer_token: { Args: { p_customer_id: string }; Returns: undefined };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
