@@ -12,7 +12,9 @@
   --soft: #f6f8f7;
 }
 
-* { box-sizing: border-box; }
+/* منع ظل النقر الأزرق الافتراضي في متصفح الهاتف على الصفحة كلها،
+   مع بقاء مؤشر التركيز بلوحة المفاتيح كما هو. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 body {
   margin: 0;
