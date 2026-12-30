@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../lib/auth';
-import { Button, Card, TextField } from '../../components/ui';
+import { Button, Card, SkeletonRows, TextField } from '../../components/ui';
 import {
   addCustomer,
   customerMatchesSearch,
@@ -230,7 +230,7 @@ export function CustomersPage({ demoCustomers, demoIsAdmin }: Props) {
         </p>
       )}
 
-      {customers === null && !loadError && <p className="hint">جارٍ تحميل العملاء…</p>}
+      {customers === null && !loadError && <SkeletonRows />}
       {loadError && (
         <Card>
           <p className="error">تعذّر تحميل العملاء: {loadError}</p>

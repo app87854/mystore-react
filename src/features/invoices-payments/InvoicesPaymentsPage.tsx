@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../lib/auth';
-import { Button, Card, TextField } from '../../components/ui';
+import { Button, Card, SkeletonRows, TextField } from '../../components/ui';
 import {
   customerMatchesSearch,
   customerNoLabel,
@@ -328,7 +328,7 @@ export function InvoicesPaymentsPage({ demoCustomers, demoMovements, demoIsAdmin
       <Card>
         <div className="stack">
           <h2 className="inv-h">أحدث الفواتير والتسديدات</h2>
-          {movements === null && !loadError && <p className="hint">جارٍ التحميل…</p>}
+          {movements === null && !loadError && <SkeletonRows />}
           {loadError && (
             <>
               <p className="error">تعذّر التحميل: {loadError}</p>

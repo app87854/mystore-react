@@ -9,7 +9,7 @@ import {
 } from '../lib/users';
 import type { UserAdminBody, UserRow } from '../lib/users';
 import type { Role } from '../lib/database.types';
-import { Button, Card, TextField } from '../components/ui';
+import { Button, Card, SkeletonRows, TextField } from '../components/ui';
 
 interface FormState {
   username: string;
@@ -222,7 +222,7 @@ export function Users() {
           </p>
         ) : null}
         {loading ? (
-          <p className="hint">جارٍ التحميل…</p>
+          <SkeletonRows />
         ) : users.length ? (
           <div className="stack">
             {users.map((user) => (

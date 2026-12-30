@@ -2,7 +2,7 @@ import { Suspense, lazy, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useAuth } from '../lib/auth';
 import { STORE_NAME } from '../lib/supabase';
-import { Card } from './ui';
+import { Card, SkeletonRows } from './ui';
 
 // تحميل كسول لكل قسم: الهاتف يحمّل عند الفتح الهيكل وقسمه الأول فقط،
 // وبقية الأقسام (ومنها مولّد صور الكشف الثقيل) تأتي عند فتحها.
@@ -169,7 +169,7 @@ export function Shell() {
         </button>
       </header>
       <main className="shell-main">
-        <Suspense fallback={<p className="hint">جارٍ التحميل…</p>}>{page}</Suspense>
+        <Suspense fallback={<SkeletonRows />}><div className="page-enter" key={activeId}>{page}</div></Suspense>
       </main>
       <nav className="bottom-nav" aria-label="الأقسام">
         {bottomSections.map((s) => (

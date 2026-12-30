@@ -272,3 +272,24 @@ body {
 .link-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .link-card h3, .link-card p { width: 100%; margin: 0; }
 .link-input { min-width: 240px; flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 8px; direction: ltr; }
+
+/* مؤثرات خفيفة فقط: ظهور هادئ وهيكل تحميل وضغط أزرار، بألوان الثيم نفسه. */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-in 0.3s ease-out; }
+.login-wrap .card { animation: page-in 0.35s ease-out; }
+.skel {
+  min-height: 64px;
+  border-radius: 14px;
+  margin-bottom: 10px;
+  background: linear-gradient(100deg, #e3efe9 40%, #fff 50%, #e3efe9 60%);
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.2s infinite;
+}
+@keyframes skel-shimmer { from { background-position: 180% 0; } to { background-position: -20% 0; } }
+.btn, .btn-out, .bottom-nav button { transition: transform 0.15s ease-out, background-color 0.2s ease-out; }
+.btn:active:not(:disabled), .btn-out:active, .bottom-nav button:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .login-wrap .card, .skel { animation: none !important; }
+  .btn, .btn-out, .bottom-nav button { transition: none !important; }
+  .btn:active:not(:disabled), .btn-out:active, .bottom-nav button:active { transform: none; }
+}

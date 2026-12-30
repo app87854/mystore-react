@@ -1,5 +1,15 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 
+export function SkeletonRows({ rows = 3 }: { rows?: number }) {
+  return (
+    <div aria-busy="true" aria-label="جارٍ التحميل">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="skel" />
+      ))}
+    </div>
+  );
+}
+
 export function Card({ children }: { children: ReactNode }) {
   return <div className="card">{children}</div>;
 }
