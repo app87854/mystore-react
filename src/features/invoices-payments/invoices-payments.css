@@ -113,15 +113,3 @@
 
 .inv-panel { padding: 0 14px 14px; }
 .inv-panel-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-
-/* انتقالات هادية موحدة لتبويبات الفاتورة وخياراتها ولوحة الأرقام. */
-.inv-tabs button, .inv-options button, .inv-keypad button, .inv-row { transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-out); }
-.inv-tabs button:active, .inv-keypad button:active { transform: scale(0.97); }
-.inv-options { animation: menu-in var(--dur-fast) var(--ease-out); }
-.inv-search, .inv-note { transition: border-color var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-soft); }
-.inv-search:focus, .inv-note:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 16%, transparent); }
-@media (prefers-reduced-motion: reduce) {
-  .inv-options { animation: none !important; }
-  .inv-tabs button, .inv-options button, .inv-keypad button, .inv-row, .inv-search, .inv-note { transition: none !important; }
-  .inv-tabs button:active, .inv-keypad button:active { transform: none; }
-}

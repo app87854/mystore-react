@@ -13,12 +13,6 @@
   --bad: #b3261e;
   --nav-h: 64px;
   --soft: color-mix(in srgb, var(--bg) 40%, #fff);
-  /* منحنيات وتوقيت موحد بروح Bézier Easing، CSS فقط بلا مكتبة. */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
-  --dur-fast: 0.18s;
-  --dur: 0.28s;
-  --dur-slow: 0.45s;
 }
 
 /* منع ظل النقر الأزرق الافتراضي في متصفح الهاتف على الصفحة كلها،
@@ -45,7 +39,7 @@ body {
   border-radius: 14px;
   padding: 14px;
   box-shadow: 0 2px 10px color-mix(in srgb, var(--main) 7.0%, transparent), 0 10px 28px color-mix(in srgb, var(--main) 5.0%, transparent);
-  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-soft);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease-out;
 }
 @media (hover: hover) {
   .card:hover {
@@ -177,7 +171,7 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 13px;
-  transition: background-color var(--dur) var(--ease-soft), box-shadow var(--dur) var(--ease-soft), transform var(--dur) var(--ease-out);
+  transition: all 0.22s ease;
 }
 .bottom-nav button .ico svg {
   width: 24px;
@@ -308,8 +302,8 @@ body {
 /* مؤثرات خفيفة فقط بروح شافع: انتقال شاشات ناعم وهيكل تحميل وضغط أزرار،
    بألوان الثيم نفسه، دون أرقام متحركة ودون مكتبات. */
 @keyframes page-in { from { opacity: 0; transform: translateY(10px) scale(0.995); } to { opacity: 1; transform: none; } }
-.page-enter { animation: page-in var(--dur-slow) var(--ease-out); }
-.login-wrap .card { animation: page-in 0.5s var(--ease-out); }
+.page-enter { animation: page-in 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.login-wrap .card { animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 .skel {
   min-height: 64px;
   border-radius: 14px;
@@ -319,7 +313,7 @@ body {
   animation: skel-shimmer 1.2s infinite;
 }
 @keyframes skel-shimmer { from { background-position: 180% 0; } to { background-position: -20% 0; } }
-.btn, .btn-out, .bottom-nav button { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft); }
+.btn, .btn-out, .bottom-nav button { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease-out, box-shadow 0.2s ease-out; }
 .btn:active:not(:disabled), .btn-out:active, .bottom-nav button:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
   .page-enter, .login-wrap .card, .skel { animation: none !important; }
@@ -349,23 +343,3 @@ body {
 
 .bottom-nav button.on { color: var(--main); }
 .bottom-nav button.on .ico { background: color-mix(in srgb, var(--accent) 35.0%, transparent); }
-
-/* خفيف المكتبات في CSS فقط: قائمة تنبثق بهدوء، تبويبات وحقول تنتقل
-   بمنحنى موحد، وبطاقات الشاشة تظهر بتتابع قصير. لا أرقام متحركة. */
-@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
-.header-menu-list { animation: menu-in var(--dur-fast) var(--ease-out); transform-origin: top; }
-.header-menu-list button, .role-tabs button { transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-out); }
-.header-menu-list button:active, .role-tabs button:active { transform: scale(0.98); }
-.field input, .field select { transition: border-color var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-soft); }
-.field input:focus, .field select:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 16%, transparent); }
-.bottom-nav button.on .ico { transform: translateY(-1px); }
-.page-enter > .card, .page-enter > .stack > .card { animation: page-in var(--dur-slow) var(--ease-out) both; }
-.page-enter > .card:nth-child(2), .page-enter > .stack > .card:nth-child(2) { animation-delay: 0.04s; }
-.page-enter > .card:nth-child(3), .page-enter > .stack > .card:nth-child(3) { animation-delay: 0.08s; }
-.page-enter > .card:nth-child(n+4), .page-enter > .stack > .card:nth-child(n+4) { animation-delay: 0.12s; }
-body, .shell-header, .bottom-nav { transition: background-color var(--dur) var(--ease-soft), color var(--dur) var(--ease-soft); }
-@media (prefers-reduced-motion: reduce) {
-  .header-menu-list, .page-enter > .card, .page-enter > .stack > .card { animation: none !important; }
-  .header-menu-list button, .role-tabs button, .field input, .field select, .bottom-nav button .ico, body, .shell-header, .bottom-nav { transition: none !important; }
-  .header-menu-list button:active, .role-tabs button:active, .bottom-nav button.on .ico { transform: none; }
-}
