@@ -18,8 +18,15 @@ const themePalette = () => {
   const cssVar = (n: string) => cs.getPropertyValue(n).trim();
   const saved = loadTheme();
   const t = { bg: /^#[0-9a-f]{6}$/i.test(cssVar('--bg')) ? cssVar('--bg') : saved.bg,
-              main: /^#[0-9a-f]{6}$/i.test(cssVar('--main')) ? cssVar('--main') : saved.main };
-  return { main: t.main, bad: '#b3261e', ok: mix(t.main, '#000000', 0.18), line: mix(t.bg, t.main, 0.22), muted: mix(t.main, '#555555', 0.35), alt: mix(t.bg, '#ffffff', 0.55) };
+              main: /^#[0-9a-f]{6}$/i.test(cssVar('--main')) ? cssVar('--main') : saved.main,
+              accent: /^#[0-9a-f]{6}$/i.test(cssVar('--accent')) ? cssVar('--accent') : saved.accent };
+  const dark = document.documentElement.dataset.dark === '1' || (!!saved.dark && saved.bg === t.bg);
+  if (dark) return { dark, main: t.main, accent: t.accent, bad: '#ff8a80', ok: t.main,
+    line: mix(t.bg, t.main, 0.3), muted: mix('#f2f4f3', t.bg, 0.38), alt: mix(t.bg, '#ffffff', 0.07),
+    paper: t.bg, surface: mix(t.bg, '#ffffff', 0.14), ink: '#f2f4f3', onMain: '#052e26' };
+  return { dark, main: t.main, accent: t.accent, bad: '#b3261e', ok: mix(t.main, '#000000', 0.18),
+    line: mix(t.bg, t.main, 0.22), muted: mix(t.main, '#555555', 0.35), alt: mix(t.bg, '#ffffff', 0.55),
+    paper: '#ffffff', surface: '#ffffff', ink: '#111111', onMain: '#ffffff' };
 };
 let P = themePalette();
 
@@ -50,7 +57,7 @@ function newCanvas(height: number) {
   const x = c.getContext('2d');
   if (!x) throw new Error('تعذّر إنشاء لوحة الصورة');
   x.scale(IMG_SC, IMG_SC);
-  x.fillStyle = '#fff';
+  x.fillStyle = P.paper;
   x.fillRect(0, 0, IMG_W, height);
   x.direction = 'rtl';
   x.textBaseline = 'middle';
@@ -59,7 +66,7 @@ function newCanvas(height: number) {
 
 function text(x: CanvasRenderingContext2D, value: string, px: number, py: number, options: { size?: number; weight?: number; color?: string; align?: CanvasTextAlign } = {}) {
   x.font = `${options.weight || 400} ${options.size || 15}px ${FONT}`;
-  x.fillStyle = options.color || '#111';
+  x.fillStyle = options.color || P.ink;
   x.textAlign = options.align || 'right';
   x.fillText(String(value), px, py);
 }
@@ -90,21 +97,22 @@ function wrap(x: CanvasRenderingContext2D, value: string, maxWidth: number, size
 
 function drawHead(x: CanvasRenderingContext2D, title: string) {
   rounded(x, 24, 24, IMG_W - 48, 64, 10, P.main);
-  text(x, 'سجل الديون', IMG_W - 44, 56, { size: 24, weight: 800, color: '#fff' });
-  text(x, title, 44, 56, { size: 20, weight: 800, color: '#fff', align: 'left' });
+  if (P.dark) { x.fillStyle = P.accent; x.fillRect(24, 84, IMG_W - 48, 4); }
+  text(x, 'سجل الديون', IMG_W - 44, 56, { size: 24, weight: 800, color: P.onMain });
+  text(x, title, 44, 56, { size: 20, weight: 800, color: P.onMain, align: 'left' });
   return 108;
 }
 
 function drawAmountBox(x: CanvasRenderingContext2D, left: number, top: number, label: string, value: string) {
-  rounded(x, left, top, 240, 84, 12, '#fff', P.main);
+  rounded(x, left, top, 240, 84, 12, P.surface, P.main);
   rounded(x, left, top, 240, 32, 12, P.main);
-  text(x, label, left + 120, top + 17, { size: 14, weight: 800, color: '#fff', align: 'center' });
+  text(x, label, left + 120, top + 17, { size: 14, weight: 800, color: P.onMain, align: 'center' });
   text(x, value, left + 120, top + 58, { size: 28, weight: 900, color: P.main, align: 'center' });
 }
 
 function drawSign(x: CanvasRenderingContext2D, top: number, stamp?: HTMLImageElement | null) {
   if (stamp) { const k = Math.min(180 / stamp.width, 110 / stamp.height); x.drawImage(stamp, IMG_W - 44 - stamp.width * k, top, stamp.width * k, stamp.height * k); }
-  x.strokeStyle = '#555'; x.lineWidth = 1; x.beginPath(); x.moveTo(44, top + 90); x.lineTo(284, top + 90); x.stroke();
+  x.strokeStyle = P.muted; x.lineWidth = 1; x.beginPath(); x.moveTo(44, top + 90); x.lineTo(284, top + 90); x.stroke();
   text(x, 'توقيع العميل', 164, top + 108, { size: 14, align: 'center' });
 }
 
@@ -144,7 +152,7 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
     if (table) {
       rounded(x, 24, y, IMG_W - 48, 32, 6, P.main);
       let cx = IMG_W - 24;
-      ['الملاحظة', 'القيمة', 'التاريخ', 'البائع', 'الرصيد'].forEach((header, i) => { text(x, header, cx - cols[i]! / 2, y + 17, { size: 14, weight: 800, color: '#fff', align: 'center' }); cx -= cols[i]!; });
+      ['الملاحظة', 'القيمة', 'التاريخ', 'البائع', 'الرصيد'].forEach((header, i) => { text(x, header, cx - cols[i]! / 2, y + 17, { size: 14, weight: 800, color: P.onMain, align: 'center' }); cx -= cols[i]!; });
       y += 38;
     }
   };
@@ -156,7 +164,7 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
     const height = rowHeight(row);
     if (y + height > IMG_H - 50) { finish(); begin(false); }
     if (index % 2) { x.fillStyle = P.alt; x.fillRect(24, y, IMG_W - 48, height); }
-    const color = row.voided ? '#6f6a5c' : '#111';
+    const color = row.voided ? P.muted : P.ink;
     lines.forEach((line, lineIndex) => text(x, line, IMG_W - 32, y + 18 + lineIndex * 20, { size: 14, color }));
     const incoming = row.kind === 'payment' || row.kind === 'settlement';
     const value = row.voided || row.id < 0 ? '—' : incoming ? `− ${fmt(row.credit)}` : `+ ${fmt(row.debit)}`;
@@ -169,7 +177,7 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
   pages.forEach((canvas, i) => {
     const g = canvas.getContext('2d'); if (!g) return;
     g.setTransform(IMG_SC, 0, 0, IMG_SC, 0, 0); g.direction = 'rtl'; g.textBaseline = 'middle';
-    text(g, `صفحة ${i + 1} من ${pages.length}`, IMG_W / 2, IMG_H - 20, { size: 12, color: '#6f6a5c', align: 'center' });
+    text(g, `صفحة ${i + 1} من ${pages.length}`, IMG_W / 2, IMG_H - 20, { size: 12, color: P.muted, align: 'center' });
   });
   return pages;
 }

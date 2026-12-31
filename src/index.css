@@ -11,6 +11,7 @@
   --main-2: color-mix(in srgb, var(--main) 85%, #fff);
   --accent: #ff8f3a;
   --bad: #b3261e;
+  --on-main: #ffffff;
   --nav-h: 64px;
   --soft: color-mix(in srgb, var(--bg) 40%, #fff);
 }
@@ -53,7 +54,7 @@ body {
   border-radius: 10px;
   border: 1px solid var(--main);
   background: linear-gradient(180deg, var(--main-2) 0%, var(--main) 100%);
-  color: #fff;
+  color: var(--on-main);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -103,7 +104,7 @@ body {
 .shell-header {
   background: linear-gradient(135deg, var(--main) 0%, var(--main-2) 100%);
   box-shadow: 0 4px 18px color-mix(in srgb, var(--main) 22.0%, transparent);
-  color: #fff;
+  color: var(--on-main);
   padding: 10px 12px;
   padding-top: calc(10px + env(safe-area-inset-top));
   display: flex;
@@ -114,7 +115,7 @@ body {
 .shell-header .who { flex: 1; font-size: 13px; opacity: 0.9; }
 .btn-out {
   background: transparent;
-  color: #fff;
+  color: var(--on-main);
   border: 1px solid var(--accent);
   border-radius: 8px;
   padding: 6px 12px;
@@ -245,7 +246,7 @@ body {
 }
 .role-tabs button.on {
   background: var(--main-2);
-  color: #fff;
+  color: var(--on-main);
   box-shadow: 0 3px 8px color-mix(in srgb, var(--main) 25.0%, transparent);
 }
 .role-tabs button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
@@ -343,3 +344,48 @@ body {
 
 .bottom-nav button.on { color: var(--main); }
 .bottom-nav button.on .ico { background: color-mix(in srgb, var(--accent) 35.0%, transparent); }
+
+/* ===== السمة الداكنة: فحمي 60% وتركواز 30% وذهبي 10% =====
+   الخلفية فحمية، البطاقات أفتح منها، النصوص فاتحة، التركواز للرئيسي
+   والعناوين بنص داكن فوقه، والذهبي للفعل الأساسي. */
+:root[data-dark] {
+  color-scheme: dark;
+  --surface: color-mix(in srgb, var(--bg) 86%, #fff);
+  --ink: #f2f4f3;
+  --mute: color-mix(in srgb, var(--ink) 66%, var(--bg));
+  --line: color-mix(in srgb, var(--main) 28%, var(--bg));
+  --tint-1: color-mix(in srgb, var(--bg) 90%, var(--main));
+  --tint-2: color-mix(in srgb, var(--bg) 94%, #000);
+  --soft: color-mix(in srgb, var(--bg) 80%, #fff);
+  --main-2: color-mix(in srgb, var(--main) 82%, #fff);
+  --bad: #ff8a80;
+  --on-main: #052e26;
+}
+:root[data-dark] .bottom-nav {
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+:root[data-dark] .btn-out.on { background: rgba(0, 0, 0, 0.2); }
+:root[data-dark] .credit { color: var(--main); }
+:root[data-dark] .link-input { background: var(--surface); color: var(--ink); }
+:root[data-dark] .skel {
+  background: linear-gradient(100deg, var(--tint-2) 40%, var(--surface) 50%, var(--tint-2) 60%);
+  background-size: 200% 100%;
+}
+:root[data-dark] .hm-skel {
+  background: linear-gradient(100deg, var(--tint-2) 40%, var(--surface) 50%, var(--tint-2) 60%);
+  background-size: 200% 100%;
+}
+:root[data-dark] .hm-kpi > div,
+:root[data-dark] .hm-top-row { background: var(--surface); }
+:root[data-dark] .hm-kpi > div.wide { background: linear-gradient(135deg, var(--main) 0%, var(--main-2) 100%); color: var(--on-main); }
+:root[data-dark] .hm-kpi > div.wide b { color: var(--on-main); }
+:root[data-dark] .hm-kpi b.ok { color: var(--main); }
+:root[data-dark] .hm-leaf-tabs button.on,
+:root[data-dark] .hm-cal-grid button.sel,
+:root[data-dark] .inv-tabs button.on { color: var(--on-main); }
+:root[data-dark] .hm-tx.void { background: var(--tint-2); border-right-color: var(--mute); }
+:root[data-dark] .hm-tx.edited { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 45%, var(--bg)); border-right-color: var(--accent); }
+:root[data-dark] .hm-tx-amount { background: color-mix(in srgb, var(--bad) 16%, var(--surface)); color: var(--bad); }
+:root[data-dark] .hm-tx.void .hm-tx-amount { background: var(--soft); color: var(--mute); }
+:root[data-dark] .hm-tx.inv { border-right-color: var(--bad); }

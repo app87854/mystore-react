@@ -43,7 +43,7 @@ export function ThemePicker() {
           </label>
         ))}
       </div>
-      {!readable(draft) && <p className="error">لم يُطبّق: اجعل الخلفية فاتحة واللون الرئيسي داكنًا لتبقى النصوص مقروءة.</p>}
+      {!readable(draft) && <p className="error">لم يُطبّق: اجعل الخلفية واللون الرئيسي متباينين بما يكفي لتبقى النصوص مقروءة.</p>}
     </div>
   );
 }

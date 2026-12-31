@@ -16,7 +16,8 @@
         if (t && hex.test(t.bg) && hex.test(t.main) && hex.test(t.accent)) {
           var s = document.documentElement.style;
           s.setProperty('--bg', t.bg); s.setProperty('--main', t.main); s.setProperty('--accent', t.accent);
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', t.main);
+          if (t.dark) document.documentElement.dataset.dark = '1';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t.dark ? t.bg : t.main);
         }
       } catch (e) {}
     </script>
