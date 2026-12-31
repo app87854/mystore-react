@@ -28,8 +28,16 @@ const date = (v: string) =>
     hourCycle: 'h23',
     timeZone: 'Africa/Tripoli',
   });
-const customerLink = (token: string) =>
-  `${location.origin}${import.meta.env.BASE_URL}statement.html#${encodeURIComponent(token)}`;
+// داخل تطبيق أندرويد المغلّف يكون الأصل محليًا، فرابط العميل يجب أن
+// يشير لصفحة الويب المنشورة لا لعنوان الغلاف.
+const customerLink = (token: string) => {
+  const local =
+    location.hostname === 'localhost' || location.protocol === 'capacitor:';
+  const base = local
+    ? 'https://app87854.github.io/mystore-react/'
+    : `${location.origin}${import.meta.env.BASE_URL}`;
+  return `${base}statement.html#${encodeURIComponent(token)}`;
+};
 const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,

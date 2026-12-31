@@ -1,0 +1,55 @@
+name: android-apk
+
+# بناء APK تصحيحي قابل للتثبيت مباشرة يغلّف نسخة React بـCapacitor.
+# لا ينشر شيئًا على الويب ولا يمس النسخة القديمة.
+on:
+  workflow_dispatch:
+  push:
+    branches: [axis/capacitor-apk]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: تثبيت تبعيات الويب
+        run: npm ci
+
+      - name: تثبيت Capacitor
+        run: npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
+
+      - name: بناء الويب بمسار نسبي للتطبيق المغلّف
+        run: VITE_BASE=./ npm run build
+
+      - name: توليد مشروع أندرويد
+        run: npx cap add android
+
+      - name: تخصيص الاسم والأيقونة وشاشة البدء
+        run: |
+          pip install --quiet pillow
+          python3 scripts/android-customize.py
+
+      - name: مزامنة ملفات الويب
+        run: npx cap sync android
+
+      - name: بناء APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: رفع APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mystore-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
