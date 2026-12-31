@@ -1,15 +1,15 @@
-/* الألوان كما في التطبيق الحالي: أخضر مزرق فقط، دون أزرق أو بنفسجي. */
+/* الألوان كما في التطبيق الحالي: بيج وزيتي وبرتقالي. */
 :root {
-  --ink: #1c2321;
-  --mute: #66736f;
-  --line: #d9dfdc;
-  --bg: #f3f5f2;
-  --main: #0f5c4d;
-  --main-2: #147a68;
-  --accent: #66dbb9;
+  --ink: #2b2c22;
+  --mute: #5a5748;
+  --line: #ddd2bf;
+  --bg: #e9e0d1;
+  --main: #4a5a37;
+  --main-2: #5b6e44;
+  --accent: #ff8f3a;
   --bad: #b3261e;
   --nav-h: 64px;
-  --soft: #f6f8f7;
+  --soft: #f6f1e8;
 }
 
 /* منع ظل النقر الأزرق الافتراضي في متصفح الهاتف على الصفحة كلها،
@@ -22,26 +22,26 @@ body {
   /* خلفية هادية بروح شافع: تدرج أخضر خفيف وزخرفة هندسية باهتة جدًا
      مرسومة بخطوط CSS متقاطعة، دون صور ودون أزرق أو بنفسجي. */
   background:
-    repeating-linear-gradient(45deg, rgba(15, 92, 77, 0.030) 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(-45deg, rgba(15, 92, 77, 0.030) 0 1px, transparent 1px 26px),
-    radial-gradient(120% 70% at 50% -10%, #e6f2ec 0%, rgba(230, 242, 236, 0) 60%),
-    linear-gradient(180deg, #eef5f1 0%, var(--bg) 42%, #e9f2ec 100%);
+    repeating-linear-gradient(45deg, rgba(74, 90, 55, 0.030) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, rgba(74, 90, 55, 0.030) 0 1px, transparent 1px 26px),
+    radial-gradient(120% 70% at 50% -10%, #f1eadc 0%, rgba(241, 234, 220, 0) 60%),
+    linear-gradient(180deg, #eee6d8 0%, var(--bg) 42%, #e6dccb 100%);
   background-attachment: fixed;
   color: var(--ink);
 }
 
 .card {
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
-  border: 1px solid rgba(15, 92, 77, 0.10);
+  background: linear-gradient(180deg, #fffcf7 0%, #fdfaf4 100%);
+  border: 1px solid rgba(74, 90, 55, 0.10);
   border-radius: 14px;
   padding: 14px;
-  box-shadow: 0 2px 10px rgba(15, 92, 77, 0.07), 0 10px 28px rgba(15, 92, 77, 0.05);
+  box-shadow: 0 2px 10px rgba(74, 90, 55, 0.07), 0 10px 28px rgba(74, 90, 55, 0.05);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease-out;
 }
 @media (hover: hover) {
   .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(15, 92, 77, 0.10), 0 16px 36px rgba(15, 92, 77, 0.08);
+    box-shadow: 0 4px 14px rgba(74, 90, 55, 0.10), 0 16px 36px rgba(74, 90, 55, 0.08);
   }
 }
 
@@ -54,12 +54,12 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(15, 92, 77, 0.18);
+  box-shadow: 0 2px 8px rgba(74, 90, 55, 0.18);
 }
 .btn:hover:not(:disabled) { background: var(--main-2); }
 @media (hover: hover) {
-  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(15, 92, 77, 0.22); }
-  .btn.alt:hover:not(:disabled), .btn.del:hover:not(:disabled) { box-shadow: 0 4px 12px rgba(15, 92, 77, 0.12); }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(74, 90, 55, 0.22); }
+  .btn.alt:hover:not(:disabled), .btn.del:hover:not(:disabled) { box-shadow: 0 4px 12px rgba(74, 90, 55, 0.12); }
 }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .btn.alt { background: #fff; color: var(--main); }
@@ -99,7 +99,7 @@ body {
 .shell { display: flex; flex-direction: column; height: 100dvh; }
 .shell-header {
   background: linear-gradient(135deg, var(--main) 0%, var(--main-2) 100%);
-  box-shadow: 0 4px 18px rgba(15, 92, 77, 0.22);
+  box-shadow: 0 4px 18px rgba(74, 90, 55, 0.22);
   color: #fff;
   padding: 10px 12px;
   padding-top: calc(10px + env(safe-area-inset-top));
@@ -131,11 +131,11 @@ body {
   bottom: 0;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
-  background: rgba(250, 255, 253, 0.76);
+  background: rgba(253, 250, 244, 0.76);
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-bottom: 0;
   border-radius: 23px 23px 0 0;
-  box-shadow: 0 -10px 32px rgba(27, 83, 69, 0.10);
+  box-shadow: 0 -10px 32px rgba(74, 68, 45, 0.10);
   backdrop-filter: blur(24px) saturate(165%);
   -webkit-backdrop-filter: blur(24px) saturate(165%);
   display: flex;
@@ -179,10 +179,10 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.bottom-nav button.on { color: #087c68; font-weight: 700; }
+.bottom-nav button.on { color: #4a5a37; font-weight: 700; }
 .bottom-nav button.on .ico {
-  background: linear-gradient(135deg, rgba(12, 153, 126, 0.17), rgba(94, 196, 166, 0.12));
-  box-shadow: inset 0 0 0 1px rgba(8, 124, 104, 0.08);
+  background: linear-gradient(135deg, rgba(74, 90, 55, 0.17), rgba(255, 143, 58, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(74, 90, 55, 0.08);
 }
 .bottom-nav button.on .ico svg { stroke-width: 2.2; }
 
@@ -197,7 +197,7 @@ body {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(27, 83, 69, 0.18);
+  box-shadow: 0 12px 32px rgba(74, 68, 45, 0.18);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -214,7 +214,7 @@ body {
   border-radius: 8px;
   cursor: pointer;
 }
-.header-menu-list button.on { background: rgba(15, 92, 77, 0.13); font-weight: 700; }
+.header-menu-list button.on { background: rgba(74, 90, 55, 0.13); font-weight: 700; }
 
 /* المستخدمون والإشعارات (القسم 9) */
 .card h2 { font-size: 16px; margin: 0 0 10px; }
@@ -225,7 +225,7 @@ body {
 .role-tabs {
   display: flex;
   gap: 4px;
-  background: #e3efe9;
+  background: #eae3d3;
   padding: 4px;
   border-radius: 999px 999px 999px 4px;
 }
@@ -243,7 +243,7 @@ body {
 .role-tabs button.on {
   background: var(--main-2);
   color: #fff;
-  box-shadow: 0 3px 8px rgba(15, 92, 77, 0.25);
+  box-shadow: 0 3px 8px rgba(74, 90, 55, 0.25);
 }
 .role-tabs button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 
@@ -290,7 +290,7 @@ body {
 .tx-title, .run { display: flex; justify-content: space-between; gap: 12px; }
 .run { border-top: 1px dashed var(--line); padding-top: 6px; color: var(--mute); font-size: 13px; }
 .debt { color: var(--bad); }
-.credit { color: #166534; }
+.credit { color: #55663e; }
 .voided { opacity: .7; }
 .link-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .link-card h3, .link-card p { width: 100%; margin: 0; }
@@ -305,7 +305,7 @@ body {
   min-height: 64px;
   border-radius: 14px;
   margin-bottom: 10px;
-  background: linear-gradient(100deg, #e3efe9 40%, #fff 50%, #e3efe9 60%);
+  background: linear-gradient(100deg, #eae3d3 40%, #fff 50%, #eae3d3 60%);
   background-size: 200% 100%;
   animation: skel-shimmer 1.2s infinite;
 }
@@ -317,3 +317,26 @@ body {
   .btn, .btn-out, .bottom-nav button, .card { transition: none !important; }
   .btn:active:not(:disabled), .btn-out:active, .bottom-nav button:active, .card:hover, .btn:hover:not(:disabled) { transform: none; }
 }
+
+/* ===== توزيع الألوان 60 / 30 / 10 =====
+   60%: البيج الدافئ (--bg والبطاقات العاجية).
+   30%: الزيتي (--main) للترويسة والعناوين والتبويبات والعنصر المحدد.
+   10%: البرتقالي (--accent) للإجراء الأساسي فقط.
+   الأحمر وأخضر الدائن ألوان معنى (دين/تسديد) خارج النسبة. */
+:root { --on-accent: #2b1a0d; --accent-hover: #f57c22; }
+
+.shell-header { background: var(--main); }
+.card h2, .card h3 { color: var(--main); }
+.role-tabs button.on { background: var(--main); }
+
+.btn:not(.alt):not(.del) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.btn:not(.alt):not(.del):hover:not(:disabled) { background: var(--accent-hover); }
+.btn:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+
+.bottom-nav button.on { color: var(--main); }
+.bottom-nav button.on .ico { background: rgba(255, 143, 58, 0.35); }

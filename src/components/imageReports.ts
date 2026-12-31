@@ -5,7 +5,7 @@ const IMG_W = 800;
 const IMG_H = 1130;
 const IMG_SC = 1.5;
 const FONT = 'Cairo, Tahoma, Arial, sans-serif';
-const palette = { main: '#0f5c4d', bad: '#b3261e', ok: '#166534', line: '#d9dfdc', muted: '#66736f' };
+const palette = { main: '#4a5a37', bad: '#b3261e', ok: '#55663e', line: '#ddd2bf', muted: '#5a5748' };
 
 // كلمة «دينار» بعد كل مبلغ كما fmt في النسخة الحية (js/util.js).
 const dinarWord = (n: number, oblique = false) => {
@@ -138,8 +138,8 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
     const lines = wrap(x, row.title + (row.note ? ` — ${row.note}` : ''), cols[0] - 14);
     const height = rowHeight(row);
     if (y + height > IMG_H - 50) { finish(); begin(false); }
-    if (index % 2) { x.fillStyle = '#eef4f1'; x.fillRect(24, y, IMG_W - 48, height); }
-    const color = row.voided ? '#6b7280' : '#111';
+    if (index % 2) { x.fillStyle = '#f3ecdd'; x.fillRect(24, y, IMG_W - 48, height); }
+    const color = row.voided ? '#6f6a5c' : '#111';
     lines.forEach((line, lineIndex) => text(x, line, IMG_W - 32, y + 18 + lineIndex * 20, { size: 14, color }));
     const incoming = row.kind === 'payment' || row.kind === 'settlement';
     const value = row.voided || row.id < 0 ? '—' : incoming ? `− ${fmt(row.credit)}` : `+ ${fmt(row.debit)}`;
@@ -152,7 +152,7 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
   pages.forEach((canvas, i) => {
     const g = canvas.getContext('2d'); if (!g) return;
     g.setTransform(IMG_SC, 0, 0, IMG_SC, 0, 0); g.direction = 'rtl'; g.textBaseline = 'middle';
-    text(g, `صفحة ${i + 1} من ${pages.length}`, IMG_W / 2, IMG_H - 20, { size: 12, color: '#6b7280', align: 'center' });
+    text(g, `صفحة ${i + 1} من ${pages.length}`, IMG_W / 2, IMG_H - 20, { size: 12, color: '#6f6a5c', align: 'center' });
   });
   return pages;
 }
