@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4a5a37" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="سجل الديون" />
+    <script>
+      // تطبيق السمة المحفوظة قبل أول رسم حتى لا تومض الافتراضية.
+      try {
+        var t = JSON.parse(localStorage.getItem('mystore-theme') || 'null');
+        var hex = /^#[0-9a-f]{6}$/i;
+        if (t && hex.test(t.bg) && hex.test(t.main) && hex.test(t.accent)) {
+          var s = document.documentElement.style;
+          s.setProperty('--bg', t.bg); s.setProperty('--main', t.main); s.setProperty('--accent', t.accent);
+          if (t.dark) document.documentElement.dataset.dark = '1';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', t.dark ? t.bg : t.main);
+        }
+      } catch (e) {}
+    </script>
+    <link rel="manifest" href="/mystore-react/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/mystore-react/assets/icon-192.png" />
+    <title>سجل الديون</title>
+    <link rel="preconnect" href="https://xnadkvsvdcksbusvobnk.supabase.co" crossorigin />
+    <script type="module" crossorigin src="/mystore-react/assets/index-qCcHEnnh.js"></script>
+    <link rel="modulepreload" crossorigin href="/mystore-react/assets/react-CI6SGl1L.js">
+    <link rel="modulepreload" crossorigin href="/mystore-react/assets/supabase-gggzLGR4.js">
+    <link rel="stylesheet" crossorigin href="/mystore-react/assets/index-yyRpnNQp.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
