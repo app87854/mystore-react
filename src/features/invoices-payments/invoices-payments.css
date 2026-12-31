@@ -31,7 +31,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   font: inherit;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   box-sizing: border-box;
 }
@@ -40,7 +40,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
 }
 .inv-options button {
   display: flex;
@@ -49,7 +49,7 @@
   padding: 11px 12px;
   border: none;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   color: var(--ink);
   cursor: pointer;
@@ -92,7 +92,7 @@
 .inv-notice { margin: 0; font-size: 14px; }
 .inv-notice.ok { color: var(--main-2); font-weight: 600; }
 
-.inv-row-wrap { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.inv-row-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .inv-row {
   display: flex;
   justify-content: space-between;

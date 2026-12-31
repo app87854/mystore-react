@@ -1,6 +1,7 @@
 import { useAuth } from '../lib/auth';
 import { Card } from '../components/ui';
 import { PushSettings } from '../components/PushSettings';
+import { ThemePicker } from '../components/ThemePicker';
 
 export function Settings() {
   const { profile } = useAuth();
@@ -8,6 +9,7 @@ export function Settings() {
 
   return (
     <div className="stack">
+      <ThemePicker />
       {isAdmin ? (
         <PushSettings />
       ) : (

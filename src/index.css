@@ -1,15 +1,18 @@
 /* الألوان كما في التطبيق الحالي: بيج وزيتي وبرتقالي. */
 :root {
-  --ink: #2b2c22;
-  --mute: #5a5748;
-  --line: #ddd2bf;
+  --tint-2: color-mix(in srgb, var(--bg), var(--main) 4%);
+  --tint-1: color-mix(in srgb, var(--bg) 60%, #fff);
+  --surface: color-mix(in srgb, var(--bg) 15%, #fff);
+  --ink: #23281f;
+  --mute: color-mix(in srgb, var(--ink) 74%, var(--bg));
+  --line: color-mix(in srgb, var(--main) 15%, var(--bg));
   --bg: #e9e0d1;
   --main: #4a5a37;
-  --main-2: #5b6e44;
+  --main-2: color-mix(in srgb, var(--main) 85%, #fff);
   --accent: #ff8f3a;
   --bad: #b3261e;
   --nav-h: 64px;
-  --soft: #f6f1e8;
+  --soft: color-mix(in srgb, var(--bg) 40%, #fff);
 }
 
 /* منع ظل النقر الأزرق الافتراضي في متصفح الهاتف على الصفحة كلها،
@@ -22,26 +25,26 @@ body {
   /* خلفية هادية بروح شافع: تدرج أخضر خفيف وزخرفة هندسية باهتة جدًا
      مرسومة بخطوط CSS متقاطعة، دون صور ودون أزرق أو بنفسجي. */
   background:
-    repeating-linear-gradient(45deg, rgba(74, 90, 55, 0.030) 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(-45deg, rgba(74, 90, 55, 0.030) 0 1px, transparent 1px 26px),
-    radial-gradient(120% 70% at 50% -10%, #f1eadc 0%, rgba(241, 234, 220, 0) 60%),
-    linear-gradient(180deg, #eee6d8 0%, var(--bg) 42%, #e6dccb 100%);
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--main) 3.0%, transparent) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--main) 3.0%, transparent) 0 1px, transparent 1px 26px),
+    radial-gradient(120% 70% at 50% -10%, var(--tint-1) 0%, rgba(241, 234, 220, 0) 60%),
+    linear-gradient(180deg, var(--tint-1) 0%, var(--bg) 42%, var(--tint-2) 100%);
   background-attachment: fixed;
   color: var(--ink);
 }
 
 .card {
-  background: linear-gradient(180deg, #fffcf7 0%, #fdfaf4 100%);
-  border: 1px solid rgba(74, 90, 55, 0.10);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%);
+  border: 1px solid color-mix(in srgb, var(--main) 10.0%, transparent);
   border-radius: 14px;
   padding: 14px;
-  box-shadow: 0 2px 10px rgba(74, 90, 55, 0.07), 0 10px 28px rgba(74, 90, 55, 0.05);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--main) 7.0%, transparent), 0 10px 28px color-mix(in srgb, var(--main) 5.0%, transparent);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease-out;
 }
 @media (hover: hover) {
   .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(74, 90, 55, 0.10), 0 16px 36px rgba(74, 90, 55, 0.08);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--main) 10.0%, transparent), 0 16px 36px color-mix(in srgb, var(--main) 8.0%, transparent);
   }
 }
 
@@ -54,16 +57,16 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(74, 90, 55, 0.18);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--main) 18.0%, transparent);
 }
 .btn:hover:not(:disabled) { background: var(--main-2); }
 @media (hover: hover) {
-  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(74, 90, 55, 0.22); }
-  .btn.alt:hover:not(:disabled), .btn.del:hover:not(:disabled) { box-shadow: 0 4px 12px rgba(74, 90, 55, 0.12); }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 14px color-mix(in srgb, var(--main) 22.0%, transparent); }
+  .btn.alt:hover:not(:disabled), .btn.del:hover:not(:disabled) { box-shadow: 0 4px 12px color-mix(in srgb, var(--main) 12.0%, transparent); }
 }
 .btn:disabled { opacity: 0.6; cursor: default; }
-.btn.alt { background: #fff; color: var(--main); }
-.btn.del { background: #fff; color: var(--bad); border-color: var(--bad); }
+.btn.alt { background: var(--surface); color: var(--main); }
+.btn.del { background: var(--surface); color: var(--bad); border-color: var(--bad); }
 .btn-block { width: 100%; }
 
 .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--mute); }
@@ -73,11 +76,11 @@ body {
   border-radius: 10px;
   font: inherit;
   width: 100%;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
 }
 .field input:focus { outline: 2px solid var(--main); outline-offset: 1px; }
-.field select { padding: 11px; border: 1px solid var(--line); border-radius: 10px; font: inherit; width: 100%; background: #fff; color: var(--ink); }
+.field select { padding: 11px; border: 1px solid var(--line); border-radius: 10px; font: inherit; width: 100%; background: var(--surface); color: var(--ink); }
 
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .hint { color: var(--mute); font-size: 13px; }
@@ -99,7 +102,7 @@ body {
 .shell { display: flex; flex-direction: column; height: 100dvh; }
 .shell-header {
   background: linear-gradient(135deg, var(--main) 0%, var(--main-2) 100%);
-  box-shadow: 0 4px 18px rgba(74, 90, 55, 0.22);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--main) 22.0%, transparent);
   color: #fff;
   padding: 10px 12px;
   padding-top: calc(10px + env(safe-area-inset-top));
@@ -135,7 +138,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-bottom: 0;
   border-radius: 23px 23px 0 0;
-  box-shadow: 0 -10px 32px rgba(74, 68, 45, 0.10);
+  box-shadow: 0 -10px 32px color-mix(in srgb, var(--main) 10.0%, transparent);
   backdrop-filter: blur(24px) saturate(165%);
   -webkit-backdrop-filter: blur(24px) saturate(165%);
   display: flex;
@@ -179,10 +182,10 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.bottom-nav button.on { color: #4a5a37; font-weight: 700; }
+.bottom-nav button.on { color: var(--main); font-weight: 700; }
 .bottom-nav button.on .ico {
-  background: linear-gradient(135deg, rgba(74, 90, 55, 0.17), rgba(255, 143, 58, 0.12));
-  box-shadow: inset 0 0 0 1px rgba(74, 90, 55, 0.08);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--main) 17.0%, transparent), color-mix(in srgb, var(--accent) 12.0%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--main) 8.0%, transparent);
 }
 .bottom-nav button.on .ico svg { stroke-width: 2.2; }
 
@@ -194,10 +197,10 @@ body {
   top: calc(100% + 8px);
   inset-inline-end: 0;
   min-width: 160px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(74, 68, 45, 0.18);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--main) 18.0%, transparent);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -214,7 +217,7 @@ body {
   border-radius: 8px;
   cursor: pointer;
 }
-.header-menu-list button.on { background: rgba(74, 90, 55, 0.13); font-weight: 700; }
+.header-menu-list button.on { background: color-mix(in srgb, var(--main) 13.0%, transparent); font-weight: 700; }
 
 /* المستخدمون والإشعارات (القسم 9) */
 .card h2 { font-size: 16px; margin: 0 0 10px; }
@@ -225,7 +228,7 @@ body {
 .role-tabs {
   display: flex;
   gap: 4px;
-  background: #eae3d3;
+  background: var(--tint-2);
   padding: 4px;
   border-radius: 999px 999px 999px 4px;
 }
@@ -243,12 +246,12 @@ body {
 .role-tabs button.on {
   background: var(--main-2);
   color: #fff;
-  box-shadow: 0 3px 8px rgba(74, 90, 55, 0.25);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--main) 25.0%, transparent);
 }
 .role-tabs button:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 
 .user-card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
@@ -290,7 +293,7 @@ body {
 .tx-title, .run { display: flex; justify-content: space-between; gap: 12px; }
 .run { border-top: 1px dashed var(--line); padding-top: 6px; color: var(--mute); font-size: 13px; }
 .debt { color: var(--bad); }
-.credit { color: #55663e; }
+.credit { color: color-mix(in srgb, var(--main) 82%, #000); }
 .voided { opacity: .7; }
 .link-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .link-card h3, .link-card p { width: 100%; margin: 0; }
@@ -305,7 +308,7 @@ body {
   min-height: 64px;
   border-radius: 14px;
   margin-bottom: 10px;
-  background: linear-gradient(100deg, #eae3d3 40%, #fff 50%, #eae3d3 60%);
+  background: linear-gradient(100deg, var(--tint-2) 40%, #fff 50%, var(--tint-2) 60%);
   background-size: 200% 100%;
   animation: skel-shimmer 1.2s infinite;
 }
@@ -323,7 +326,7 @@ body {
    30%: الزيتي (--main) للترويسة والعناوين والتبويبات والعنصر المحدد.
    10%: البرتقالي (--accent) للإجراء الأساسي فقط.
    الأحمر وأخضر الدائن ألوان معنى (دين/تسديد) خارج النسبة. */
-:root { --on-accent: #2b1a0d; --accent-hover: #f57c22; }
+:root { --on-accent: #2b1a0d; --accent-hover: color-mix(in srgb, var(--accent) 88%, #000); }
 
 .shell-header { background: var(--main); }
 .card h2, .card h3 { color: var(--main); }
@@ -339,4 +342,4 @@ body {
 .btn:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 
 .bottom-nav button.on { color: var(--main); }
-.bottom-nav button.on .ico { background: rgba(255, 143, 58, 0.35); }
+.bottom-nav button.on .ico { background: color-mix(in srgb, var(--accent) 35.0%, transparent); }

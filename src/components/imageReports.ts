@@ -1,11 +1,27 @@
 import type { Customer } from '../lib/database.types';
 import type { StatementRow } from './Statement';
+import { loadTheme } from '../lib/theme';
 
 const IMG_W = 800;
 const IMG_H = 1130;
 const IMG_SC = 1.5;
 const FONT = 'Cairo, Tahoma, Arial, sans-serif';
-const palette = { main: '#4a5a37', bad: '#b3261e', ok: '#55663e', line: '#ddd2bf', muted: '#5a5748' };
+// ألوان صورة الكشف من السمة المختارة على الجهاز.
+const mix = (a: string, b: string, f: number) => {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i]! - v) * f).toString(16).padStart(2, '0')).join('');
+};
+const themePalette = () => {
+  // السمة المطبقة فعليًا على الصفحة أولًا، ثم المحفوظة.
+  const cs = getComputedStyle(document.documentElement);
+  const cssVar = (n: string) => cs.getPropertyValue(n).trim();
+  const saved = loadTheme();
+  const t = { bg: /^#[0-9a-f]{6}$/i.test(cssVar('--bg')) ? cssVar('--bg') : saved.bg,
+              main: /^#[0-9a-f]{6}$/i.test(cssVar('--main')) ? cssVar('--main') : saved.main };
+  return { main: t.main, bad: '#b3261e', ok: mix(t.main, '#000000', 0.18), line: mix(t.bg, t.main, 0.22), muted: mix(t.main, '#555555', 0.35), alt: mix(t.bg, '#ffffff', 0.55) };
+};
+let P = themePalette();
 
 // كلمة «دينار» بعد كل مبلغ كما fmt في النسخة الحية (js/util.js).
 const dinarWord = (n: number, oblique = false) => {
@@ -73,17 +89,17 @@ function wrap(x: CanvasRenderingContext2D, value: string, maxWidth: number, size
 }
 
 function drawHead(x: CanvasRenderingContext2D, title: string) {
-  rounded(x, 24, 24, IMG_W - 48, 64, 10, palette.main);
+  rounded(x, 24, 24, IMG_W - 48, 64, 10, P.main);
   text(x, 'سجل الديون', IMG_W - 44, 56, { size: 24, weight: 800, color: '#fff' });
   text(x, title, 44, 56, { size: 20, weight: 800, color: '#fff', align: 'left' });
   return 108;
 }
 
 function drawAmountBox(x: CanvasRenderingContext2D, left: number, top: number, label: string, value: string) {
-  rounded(x, left, top, 240, 84, 12, '#fff', palette.main);
-  rounded(x, left, top, 240, 32, 12, palette.main);
+  rounded(x, left, top, 240, 84, 12, '#fff', P.main);
+  rounded(x, left, top, 240, 32, 12, P.main);
   text(x, label, left + 120, top + 17, { size: 14, weight: 800, color: '#fff', align: 'center' });
-  text(x, value, left + 120, top + 58, { size: 28, weight: 900, color: palette.main, align: 'center' });
+  text(x, value, left + 120, top + 58, { size: 28, weight: 900, color: P.main, align: 'center' });
 }
 
 function drawSign(x: CanvasRenderingContext2D, top: number, stamp?: HTMLImageElement | null) {
@@ -112,6 +128,7 @@ function download(c: HTMLCanvasElement, name: string) {
 
 /** Renders the live-style statement page(s), exposed for visual sample generation and testing. */
 export function renderStatementImages(customer: Customer, rows: StatementRow[], short = false, stamp: HTMLImageElement | null = null): HTMLCanvasElement[] {
+  P = themePalette();
   const title = short ? 'كشف حساب منذ آخر دفعة' : 'كشف حساب كامل';
   const cols = [290, 120, 100, 110, 132] as const;
   const measure = newCanvas(10).x;
@@ -125,7 +142,7 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
       y += 8;
     }
     if (table) {
-      rounded(x, 24, y, IMG_W - 48, 32, 6, palette.main);
+      rounded(x, 24, y, IMG_W - 48, 32, 6, P.main);
       let cx = IMG_W - 24;
       ['الملاحظة', 'القيمة', 'التاريخ', 'البائع', 'الرصيد'].forEach((header, i) => { text(x, header, cx - cols[i]! / 2, y + 17, { size: 14, weight: 800, color: '#fff', align: 'center' }); cx -= cols[i]!; });
       y += 38;
@@ -133,19 +150,19 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
   };
   const finish = () => { pages.push(page.c); };
   begin(true);
-  if (!rows.length) { text(x, 'لا توجد حركات', IMG_W / 2, y + 30, { size: 16, color: palette.muted, align: 'center' }); y += 60; }
+  if (!rows.length) { text(x, 'لا توجد حركات', IMG_W / 2, y + 30, { size: 16, color: P.muted, align: 'center' }); y += 60; }
   rows.forEach((row, index) => {
     const lines = wrap(x, row.title + (row.note ? ` — ${row.note}` : ''), cols[0] - 14);
     const height = rowHeight(row);
     if (y + height > IMG_H - 50) { finish(); begin(false); }
-    if (index % 2) { x.fillStyle = '#f3ecdd'; x.fillRect(24, y, IMG_W - 48, height); }
+    if (index % 2) { x.fillStyle = P.alt; x.fillRect(24, y, IMG_W - 48, height); }
     const color = row.voided ? '#6f6a5c' : '#111';
     lines.forEach((line, lineIndex) => text(x, line, IMG_W - 32, y + 18 + lineIndex * 20, { size: 14, color }));
     const incoming = row.kind === 'payment' || row.kind === 'settlement';
     const value = row.voided || row.id < 0 ? '—' : incoming ? `− ${fmt(row.credit)}` : `+ ${fmt(row.debit)}`;
     let cx = IMG_W - 24 - cols[0];
-    [[value, row.voided || row.id < 0 ? color : incoming ? palette.ok : palette.bad, 800], [tripoliDate(row.date, true), color, 400], [row.seller || '—', color, 400], [fmt(row.balance), color, 400]].forEach(([valueText, valueColor, weight], columnIndex) => { text(x, String(valueText), cx - cols[columnIndex + 1]! / 2, y + height / 2, { size: 14, color: String(valueColor), weight: Number(weight), align: 'center' }); cx -= cols[columnIndex + 1]!; });
-    x.strokeStyle = palette.line; x.lineWidth = 1; x.beginPath(); x.moveTo(24, y + height); x.lineTo(IMG_W - 24, y + height); x.stroke(); y += height;
+    [[value, row.voided || row.id < 0 ? color : incoming ? P.ok : P.bad, 800], [tripoliDate(row.date, true), color, 400], [row.seller || '—', color, 400], [fmt(row.balance), color, 400]].forEach(([valueText, valueColor, weight], columnIndex) => { text(x, String(valueText), cx - cols[columnIndex + 1]! / 2, y + height / 2, { size: 14, color: String(valueColor), weight: Number(weight), align: 'center' }); cx -= cols[columnIndex + 1]!; });
+    x.strokeStyle = P.line; x.lineWidth = 1; x.beginPath(); x.moveTo(24, y + height); x.lineTo(IMG_W - 24, y + height); x.stroke(); y += height;
   });
   if (y + 270 > IMG_H - 30) { finish(); begin(false, false); }
   y += 24; drawAmountBox(x, IMG_W - 24 - 240, y, 'الرصيد النهائي', fmt(rows[rows.length - 1]?.balance || 0)); drawSign(x, y + 110, stamp); finish();
@@ -158,6 +175,7 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
 }
 
 export function renderReceiptImage(customer: Customer, row: StatementRow, stamp: HTMLImageElement | null = null): HTMLCanvasElement {
+  P = themePalette();
   const incoming = row.kind === 'payment' || row.kind === 'settlement';
   const title = row.kind === 'payment' ? 'إيصال قبض' : row.kind === 'settlement' ? 'فاتورة سداد' : 'فاتورة دين';
   const lines = [`الرقم: ${row.id}`, `التاريخ: ${tripoliDate(row.date)}`, `العميل: ${customer.name}`, `البائع: ${row.seller || '—'}`, `الرصيد بعد الحركة: ${fmt(row.balance)}`];

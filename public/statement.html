@@ -37,6 +37,22 @@
   footer a{color:var(--main);font-weight:700;text-decoration:none}
   .hidden{display:none}
 </style>
+<script>
+  // ألوان الصفحة من سمة التطبيق المحفوظة على هذا الجهاز إن وُجدت، وإلا الزيتوني الافتراضي.
+  try {
+    var t = JSON.parse(localStorage.getItem('mystore-theme') || 'null');
+    var hex = /^#[0-9a-f]{6}$/i;
+    if (t && hex.test(t.bg) && hex.test(t.main) && hex.test(t.accent)) {
+      var s = document.documentElement.style;
+      s.setProperty('--bg', t.bg); s.setProperty('--main', t.main);
+      s.setProperty('--main2', 'color-mix(in srgb, ' + t.main + ' 85%, #fff)');
+      s.setProperty('--ok', 'color-mix(in srgb, ' + t.main + ' 82%, #000)');
+      s.setProperty('--line', 'color-mix(in srgb, ' + t.main + ' 18%, ' + t.bg + ')');
+      s.setProperty('--mute', 'color-mix(in srgb, ' + t.main + ' 55%, #555)');
+      s.setProperty('--soft', 'color-mix(in srgb, ' + t.bg + ' 40%, #fff)');
+    }
+  } catch (e) {}
+</script>
 </head>
 <body>
 <header>
