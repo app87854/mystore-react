@@ -67,9 +67,12 @@ async function fetchAll<T>(table: 'invoices' | 'payments', customerId: string): 
 export function Statement({
   initialCustomerId,
   embedded = false,
+  onMovementsChanged,
 }: {
   initialCustomerId?: string;
   embedded?: boolean;
+  /** يُستدعى بعد نجاح تعديل أو إلغاء حركة، ليعيد ملف العميل تحميل رصيده فورًا دون انتظار التحديث اللحظي. */
+  onMovementsChanged?: () => void;
 }) {
   const { profile } = useAuth();
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -292,6 +295,7 @@ export function Statement({
     setRowAction(null);
     setRowNotice(rowAction.type === 'void' ? 'تم الإلغاء' : 'تم حفظ التعديل');
     setReloadNonce((n) => n + 1);
+    onMovementsChanged?.();
   };
 
   const visibleLink = link && linkCustomerId === customerId ? link : '';

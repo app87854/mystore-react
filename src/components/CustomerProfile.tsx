@@ -142,7 +142,7 @@ export function CustomerProfile({
           {notice && <p className={notice.ok ? 'cust-notice ok' : 'error'}>{notice.text}</p>}
         </div>
       </Card>
-      <Statement initialCustomerId={customerId} embedded />
+      <Statement initialCustomerId={customerId} embedded onMovementsChanged={() => void load()} />
     </div>
   );
 }
