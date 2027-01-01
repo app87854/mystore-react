@@ -3,7 +3,7 @@
 // أو عامل الخدمة القديم (`mystore-shell-*`) أي ملفات مخزّنة.
 // رقم الإصدار يولّد وقت البناء ويحقن في هذا الملف من إعداد Vite، فيتغير
 // ملف عامل الخدمة مع كل نشر ويعمل التحديث التلقائي دون رفع يدوي يُنسى.
-const CACHE_VERSION = '761530f0-mybh1qxi'.startsWith('__') ? 'dev' : '761530f0-mybh1qxi';
+const CACHE_VERSION = 'd20e014f-myd81vix'.startsWith('__') ? 'dev' : 'd20e014f-myd81vix';
 const BASE_URL = new URL('./', self.location.href);
 const BASE_PATH = BASE_URL.pathname.endsWith('/') ? BASE_URL.pathname : `${BASE_URL.pathname}/`;
 const CACHE_PREFIX = `mystore-react-${BASE_PATH.replace(/[^a-zA-Z0-9]+/g, '_')}-`;
