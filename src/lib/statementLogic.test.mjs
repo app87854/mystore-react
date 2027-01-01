@@ -37,7 +37,8 @@ assert.equal(rows[1].debit, 0);
 assert.equal(rows[1].amount, 40.2);
 
 const short = shortStatementRows(rows);
-assert.equal(short[0].title, 'رصيد مرحّل بعد آخر دفعة');
+assert.equal(short[0].title, 'آخر دفعة — رصيد مرحّل بعدها');
+assert.equal(short[0].credit, 20);
 assert.equal(short[0].balance, 39.9);
 assert.deepEqual(short.slice(1).map((r) => r.id), [3, 4]);
 

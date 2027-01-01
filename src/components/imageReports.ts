@@ -166,10 +166,10 @@ export function renderStatementImages(customer: Customer, rows: StatementRow[], 
     if (index % 2) { x.fillStyle = P.alt; x.fillRect(24, y, IMG_W - 48, height); }
     const color = row.voided ? P.muted : P.ink;
     lines.forEach((line, lineIndex) => text(x, line, IMG_W - 32, y + 18 + lineIndex * 20, { size: 14, color }));
-    const incoming = row.kind === 'payment' || row.kind === 'settlement';
-    const value = row.voided || row.id < 0 ? '—' : incoming ? `− ${fmt(row.credit)}` : `+ ${fmt(row.debit)}`;
+    const incoming = row.kind === 'payment' || row.kind === 'settlement' || (row.kind === 'opening' && row.credit > 0);
+    const value = row.voided ? '—' : incoming ? `− ${fmt(row.credit)}` : row.kind === 'opening' ? '—' : `+ ${fmt(row.debit)}`;
     let cx = IMG_W - 24 - cols[0];
-    [[value, row.voided || row.id < 0 ? color : incoming ? P.ok : P.bad, 800], [tripoliDate(row.date, true), color, 400], [row.seller || '—', color, 400], [fmt(row.balance), color, 400]].forEach(([valueText, valueColor, weight], columnIndex) => { text(x, String(valueText), cx - cols[columnIndex + 1]! / 2, y + height / 2, { size: 14, color: String(valueColor), weight: Number(weight), align: 'center' }); cx -= cols[columnIndex + 1]!; });
+    [[value, row.voided ? color : incoming ? P.ok : row.kind === 'opening' ? color : P.bad, 800], [tripoliDate(row.date, true), color, 400], [row.seller || '—', color, 400], [fmt(row.balance), color, 400]].forEach(([valueText, valueColor, weight], columnIndex) => { text(x, String(valueText), cx - cols[columnIndex + 1]! / 2, y + height / 2, { size: 14, color: String(valueColor), weight: Number(weight), align: 'center' }); cx -= cols[columnIndex + 1]!; });
     x.strokeStyle = P.line; x.lineWidth = 1; x.beginPath(); x.moveTo(24, y + height); x.lineTo(IMG_W - 24, y + height); x.stroke(); y += height;
   });
   if (y + 270 > IMG_H - 30) { finish(); begin(false, false); }
